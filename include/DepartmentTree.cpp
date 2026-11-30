@@ -1,5 +1,7 @@
 #include "DepartmentTree.h"
 #include "TextUtils.h"
+#include <queue>
+#include <utility>
 
 bool DepartmentTree::isEmpty() const {
     return root_ == nullptr;
@@ -68,6 +70,66 @@ void DepartmentTree::printHierarchy(std::ostream& out) const {
     printFrom(root_.get(), 0, out);
 }
 
+void DepartmentTree::printPreorder(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    preorderFrom(root_.get(), out);
+}
+
+void DepartmentTree::printPostorder(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    out << "Postorder traversal:\n";
+    postorderFrom(root_.get(), out);
+}
+
+void DepartmentTree::printLevelOrder(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    out << "Level-order traversal:\n";
+    std::queue<const DepartmentNode*> waiting;
+    waiting.push(root_.get());
+    std::size_t level = 0;
+    while (!waiting.empty()) {
+        const std::size_t levelSize = waiting.size();
+        out << "Level " << level << ": ";
+        for (std::size_t i = 0; i < levelSize; ++i) {
+            const DepartmentNode* node = waiting.front();
+            waiting.pop();
+            if (i > 0) out << ", ";
+            out << node->name;
+            for (const auto& child : node->children) waiting.push(child.get());
+        }
+        out << '\n';
+        ++level;
+    }
+}
+
+DepartmentStats DepartmentTree::statistics() const {
+    DepartmentStats stats;
+    if (root_) statsFrom(root_.get(), 0, stats);
+    return stats;
+}
+
+void DepartmentTree::printStatistics(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n"
+            << "Total departments: 0\n";
+        return;
+    }
+    const DepartmentStats stats = statistics();
+    out << "Department tree statistics:\n"
+        << "Total departments: " << stats.departments << '\n'
+        << "Tree height: " << stats.height << " (edges from root to deepest department)\n"
+        << "Maximum number of children: " << stats.maxChildren << '\n';
+}
+
 std::string DepartmentTree::describe(AddDepartmentResult result) {
     switch (result) {
         case AddDepartmentResult::Added: return "department added";
@@ -96,4 +158,21 @@ void DepartmentTree::printFrom(const DepartmentNode* node, std::size_t depth, st
     for (const auto& child : node->children) {
         printFrom(child.get(), depth + 1, out);
     }
+}
+
+void DepartmentTree::preorderFrom(const DepartmentNode* node, std::ostream& out) {
+    out << node->name << '\n';
+    for (const auto& child : node->children) preorderFrom(child.get(), out);
+}
+
+void DepartmentTree::postorderFrom(const DepartmentNode* node, std::ostream& out) {
+    for (const auto& child : node->children) postorderFrom(child.get(), out);
+    out << node->name << '\n';
+}
+
+void DepartmentTree::statsFrom(const DepartmentNode* node, std::size_t depth, DepartmentStats& stats) {
+    ++stats.departments;
+    if (depth > stats.height) stats.height = depth;
+    if (node->children.size() > stats.maxChildren) stats.maxChildren = node->children.size();
+    for (const auto& child : node->children) statsFrom(child.get(), depth + 1, stats);
 }
