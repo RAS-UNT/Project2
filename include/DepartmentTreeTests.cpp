@@ -134,6 +134,61 @@ void testMenuAdd() {
           "a node can hold more than two children");
 }
 
+void testTraversalsAndStatistics(const std::string& dataDir) {
+    DepartmentTree empty;
+    std::ostringstream emptyPost, emptyLevel, emptyStats;
+    empty.printPostorder(emptyPost);
+    empty.printLevelOrder(emptyLevel);
+    empty.printStatistics(emptyStats);
+    check(emptyPost.str() == "The department tree is empty.\n", "empty tree postorder message");
+    check(emptyLevel.str() == "The department tree is empty.\n", "empty tree level-order message");
+    check(contains(emptyStats.str(), "Total departments: 0"), "empty tree statistics report zero departments");
+    DepartmentStats none = empty.statistics();
+    check(none.departments == 0 && none.height == 0 && none.maxChildren == 0, "empty tree statistics are all zero");
+
+    DepartmentTree single;
+    single.addRoot("Only Department");
+    std::ostringstream singlePost, singleLevel;
+    single.printPostorder(singlePost);
+    single.printLevelOrder(singleLevel);
+    check(singlePost.str() == "Postorder traversal:\nOnly Department\n", "single node postorder");
+    check(singleLevel.str() == "Level-order traversal:\nLevel 0: Only Department\n", "single node level order");
+    DepartmentStats one = single.statistics();
+    check(one.departments == 1 && one.height == 0 && one.maxChildren == 0, "single node statistics");
+
+    DepartmentTree tree;
+    std::ostringstream loadOut;
+    DepartmentLoader::load(dataDir + "/departments.txt", tree, loadOut);
+    std::ostringstream post;
+    tree.printPostorder(post);
+    check(post.str() == "Postorder traversal:\n"
+                        "Computer Science\nElectrical Engineering\nCollege of Engineering\n"
+                        "Mathematics\nPhysics\nCollege of Science\nUniversity\n",
+          "postorder visits children before parents");
+    std::ostringstream level;
+    tree.printLevelOrder(level);
+    check(level.str() == "Level-order traversal:\n"
+                         "Level 0: University\n"
+                         "Level 1: College of Engineering, College of Science\n"
+                         "Level 2: Computer Science, Electrical Engineering, Mathematics, Physics\n",
+          "level order prints each level in insertion order");
+    DepartmentStats stats = tree.statistics();
+    check(stats.departments == 7, "statistics count 7 departments");
+    check(stats.height == 2, "statistics height is 2");
+    check(stats.maxChildren == 2, "statistics maximum children is 2");
+
+    tree.addChild("Robotics Lab", "Computer Science");
+    for (int i = 1; i <= 3; ++i) tree.addChild("Unit " + std::to_string(i), "University");
+    stats = tree.statistics();
+    check(stats.departments == 11 && stats.height == 3 && stats.maxChildren == 5,
+          "statistics update after additions");
+    std::ostringstream printed;
+    tree.printStatistics(printed);
+    check(contains(printed.str(), "Total departments: 11") && contains(printed.str(), "Tree height: 3")
+              && contains(printed.str(), "Maximum number of children: 5"),
+          "printed statistics match computed values");
+}
+
 }
 
 int main(int argc, char* argv[]) {
@@ -143,6 +198,7 @@ int main(int argc, char* argv[]) {
     testBadFile(testDir);
     testMissingAndEmpty(testDir);
     testMenuAdd();
+    testTraversalsAndStatistics(dataDir);
     std::cout << (failures == 0 ? "All department tests passed.\n" : "Some department tests failed.\n");
     return failures == 0 ? 0 : 1;
 }
