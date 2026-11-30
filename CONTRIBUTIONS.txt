@@ -125,7 +125,9 @@ Completed work - Final (Sulav Bhattarai, Member B):
 
 Completed work - Final (Aqani, AQani2222):
 - Declared and implemented DepartmentTree postorder, level-order (queue), and
-  statistics (commits a0db9bb, 59660a7).
+  statistics (commits a0db9bb, 59660a7) and wrote traversal/statistics tests
+  on department-tree (c898a81, 5a4ee57, 2a3d26b), merged into
+  tests/DepartmentTreeTests.cpp.
 - Drafted the facility category report, name/category searches, and a menu
   extension on main (1c53b41, e3d665e, a1360b6); these were reviewed and
   merged (see CODE_REVIEW.txt).
@@ -150,5 +152,11 @@ Sulav Bhattarai:
 I built the CampusGraph module, file loaders, BFS reachability, BFS shortest path, and connectivity report, along with custom tie-breaking test data in testdata/graph_ties. I reviewed Rami Badr's facility database and category report module to verify case-insensitive matching and empty-state handling. One bug I found and fixed during testing was ensuring reversed duplicate connections (such as B|A after A|B) are rejected during loading and that all buildings tied for the highest degree are displayed rather than only the first one.
 
 Aqani:
-[To be written by Aqani: what you built, what you reviewed, and one bug you
-found and fixed (3-5 sentences).]
+I built the department tree module: the general tree with owned children and
+parent pointers, the department file loader with its rejection rules, the
+department menu actions, and the component tests, and for the Final the
+postorder, level-order, and statistics functions with their traversal tests.
+I also worked through Rami's facility database while drafting the name and
+category searches and the category report. One bug I found and fixed was that
+my department data file had been committed as epartments.txt, so the loader
+could not find it; I renamed it to Departments.txt.

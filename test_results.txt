@@ -309,7 +309,8 @@ Actual output (final lines):
   All 2063 hash-table checks passed.
   All 15 hash-table checks passed.
   All 108 facility-database checks passed.
-  All department tests passed.        (43 department checks)
+  All department tests passed.        (57 department checks, including Aqani's 14
+                                       traversal/statistics checks)
   All 93 integrated menu cases passed; instructor data unchanged.
   All Linux integration checks passed.
 No compiler warnings were produced.
