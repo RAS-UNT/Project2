@@ -148,6 +148,64 @@ void testMenuAdd() {
           "a node can hold more than two children");
 }
 
+// Verifies Final postorder, level-order, and statistics on sample, root-only, and empty trees.
+void testFinalTraversalsAndStatistics(const std::string& dataDir) {
+    DepartmentTree tree;
+    std::ostringstream loadOut;
+    DepartmentLoader::load(dataDir + "/departments.txt", tree, loadOut);
+
+    std::ostringstream postorder;
+    tree.printPostorder(postorder);
+    check(postorder.str() == "Postorder traversal:\nComputer Science\nElectrical Engineering\nCollege of Engineering\n"
+                             "Mathematics\nPhysics\nCollege of Science\nUniversity\n",
+          "postorder lists children before parents in sibling order");
+
+    std::ostringstream levelOrder;
+    tree.printLevelOrder(levelOrder);
+    check(levelOrder.str() == "Level-order traversal:\nLevel 0: University\n"
+                              "Level 1: College of Engineering, College of Science\n"
+                              "Level 2: Computer Science, Electrical Engineering, Mathematics, Physics\n",
+          "level-order visits each level in sibling insertion order");
+
+    const DepartmentStats stats = tree.statistics();
+    check(stats.departments == 7 && stats.leaves == 4 && stats.height == 2 && stats.maxChildren == 2,
+          "sample statistics: 7 departments, 4 leaves, height 2, max children 2");
+    std::ostringstream statsOut;
+    tree.printStatistics(statsOut);
+    check(statsOut.str() == "Total departments: 7\nLeaf departments: 4\nTree height: 2\nMaximum number of children: 2\n",
+          "sample statistics display");
+
+    tree.addChild("Data Science", "Computer Science");
+    check(tree.statistics().height == 3 && tree.statistics().leaves == 4 && tree.statistics().departments == 8,
+          "statistics reflect menu additions");
+
+    DepartmentTree rootOnly;
+    rootOnly.addRoot("Solo");
+    std::ostringstream rootStats;
+    rootOnly.printStatistics(rootStats);
+    check(rootStats.str() == "Total departments: 1\nLeaf departments: 1\nTree height: 0\nMaximum number of children: 0\n",
+          "root-only tree: 1 department, 1 leaf, height 0");
+    std::ostringstream rootPost;
+    std::ostringstream rootLevel;
+    rootOnly.printPostorder(rootPost);
+    rootOnly.printLevelOrder(rootLevel);
+    check(rootPost.str() == "Postorder traversal:\nSolo\n" && rootLevel.str() == "Level-order traversal:\nLevel 0: Solo\n",
+          "root-only traversals list the root once");
+
+    DepartmentTree empty;
+    std::ostringstream emptyStats;
+    empty.printStatistics(emptyStats);
+    check(emptyStats.str() == "No departments are loaded.\nTotal departments: 0\nLeaf departments: 0\n"
+                              "Tree height: N/A\nMaximum number of children: 0\n",
+          "empty tree statistics show zero totals and N/A height");
+    std::ostringstream emptyPost;
+    std::ostringstream emptyLevel;
+    empty.printPostorder(emptyPost);
+    empty.printLevelOrder(emptyLevel);
+    check(emptyPost.str() == "The department tree is empty.\n" && emptyLevel.str() == "The department tree is empty.\n",
+          "empty traversals show a clear message");
+}
+
 }
 
 // Uses caller-selected fixture directories without modifying their files.
@@ -158,6 +216,7 @@ int main(int argc, char* argv[]) {
     testBadFile(testDir);
     testMissingAndEmpty(testDir);
     testMenuAdd();
+    testFinalTraversalsAndStatistics(dataDir);
     std::cout << (failures == 0 ? "All department tests passed.\n" : "Some department tests failed.\n");
     return failures == 0 ? 0 : 1;
 }
