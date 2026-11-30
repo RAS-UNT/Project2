@@ -26,3 +26,9 @@ void displayFacility(const Facility& facility, std::ostream& output) {
            << "Building: " << facility.building << '\n'
            << "Category: " << facility.category << '\n';
 }
+
+// Keeps search results compact so multiple matches are easy to compare.
+void displayFacilityLine(const Facility& facility, std::ostream& output) {
+    output << facility.id << " | " << facility.name << " | "
+           << facility.building << " | " << facility.category << '\n';
+}

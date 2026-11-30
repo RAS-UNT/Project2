@@ -123,6 +123,38 @@ void FacilityDatabase::displaySearchById(const std::string& id, std::ostream& ou
     else displayFacility(*facility, output);
 }
 
+// Name searches may scan because only the ID requires the custom hash table.
+void FacilityDatabase::displaySearchByName(const std::string& name, std::ostream& output) const {
+    displayFieldMatches(name, false, output);
+}
+
+// Category searches compare the complete category, never a partial substring.
+void FacilityDatabase::displaySearchByCategory(const std::string& category, std::ostream& output) const {
+    displayFieldMatches(category, true, output);
+}
+
+// Shares blank-input handling, file-order output, and the match count for both searches.
+void FacilityDatabase::displayFieldMatches(const std::string& query, bool matchCategory,
+                                           std::ostream& output) const {
+    const char* label = matchCategory ? "category" : "name";
+    const std::string key = TextUtils::normalizeKey(query);
+    if (key.empty()) {
+        output << "Error: facility " << label << " cannot be blank.\n";
+        return;
+    }
+    std::size_t matches = 0;
+    for (const Facility& facility : table.records()) {
+        const std::string& field = matchCategory ? facility.category : facility.name;
+        if (TextUtils::normalizeKey(field) != key) continue;
+        displayFacilityLine(facility, output);
+        ++matches;
+    }
+    if (matches == 0) {
+        output << "No facilities found with " << label << " '" << TextUtils::trim(query) << "'.\n";
+    }
+    output << "Matches: " << matches << '\n';
+}
+
 // ID searches never scan the full record sequence.
 const Facility* FacilityDatabase::findById(const std::string& id) const {
     return table.find(id);

@@ -106,6 +106,44 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
     expect(database.size() == 10 && database.collisions() == 0,
            "search and display do not change counts", checks, failures);
 
+    std::ostringstream nameSearch;
+    database.displaySearchByName("  room 101\r", nameSearch);
+    expect(nameSearch.str() == "F005 | Room 101 | Engineering Building | Classroom\n"
+                               "F007 | Room 101 | Business Building | Classroom\n"
+                               "Matches: 2\n",
+           "name search returns both same-name facilities in file order", checks, failures);
+    std::ostringstream partialName;
+    database.displaySearchByName("Room", partialName);
+    expect(partialName.str() == "No facilities found with name 'Room'.\nMatches: 0\n",
+           "name search requires the complete name", checks, failures);
+    std::ostringstream spacedName;
+    database.displaySearchByName("Room  101", spacedName);
+    expect(spacedName.str().find("Matches: 0") != std::string::npos,
+           "name search keeps internal spaces significant", checks, failures);
+    std::ostringstream blankName;
+    database.displaySearchByName(" \t", blankName);
+    expect(blankName.str() == "Error: facility name cannot be blank.\n",
+           "blank name search is rejected", checks, failures);
+    std::ostringstream categorySearch;
+    database.displaySearchByCategory(" CLASSROOM ", categorySearch);
+    expect(categorySearch.str() == "F005 | Room 101 | Engineering Building | Classroom\n"
+                                   "F007 | Room 101 | Business Building | Classroom\n"
+                                   "F009 | Room 205 | Science Building | Classroom\n"
+                                   "Matches: 3\n",
+           "category search ignores case and outer whitespace", checks, failures);
+    std::ostringstream missingCategory;
+    database.displaySearchByCategory("Cafeteria", missingCategory);
+    expect(missingCategory.str() == "No facilities found with category 'Cafeteria'.\nMatches: 0\n",
+           "category search with no match reports zero", checks, failures);
+    std::ostringstream partialCategory;
+    database.displaySearchByCategory("Computer", partialCategory);
+    expect(partialCategory.str().find("Matches: 0") != std::string::npos,
+           "category search requires the complete category", checks, failures);
+    std::ostringstream blankCategory;
+    database.displaySearchByCategory("", blankCategory);
+    expect(blankCategory.str() == "Error: facility category cannot be blank.\n",
+           "blank category search is rejected", checks, failures);
+
     const std::string validationFile = root + "/testdata/facility-validation/facilities.txt";
     const std::vector<std::string> buildings = fixtureBuildings(
         root + "/testdata/facility-validation/buildings.txt", checks, failures);
@@ -147,6 +185,14 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
            "internal building spaces remain significant", checks, failures);
     record = database.findById("F034");
     expect(record && record->category == "Computer Lab", "uppercase category reuses first accepted spelling", checks, failures);
+    std::ostringstream sameNames;
+    database.displaySearchByName("same name", sameNames);
+    expect(occurrences(sameNames.str(), "| Same Name |") == 2 && sameNames.str().find("Matches: 2") != std::string::npos,
+           "validation fixture same-name search keeps both records", checks, failures);
+    std::ostringstream hashName;
+    database.displaySearchByName("ROOM #5", hashName);
+    expect(hashName.str().find("F001 | Room #5 |") != std::string::npos && hashName.str().find("Matches: 1") != std::string::npos,
+           "name search treats # inside a name as text", checks, failures);
 
     const std::vector<std::string> expectedOrder{"F001", "F014", "F027", "F002", "F028", "F030", "F034"};
     expect(database.records().size() == expectedOrder.size(), "accepted record count", checks, failures);

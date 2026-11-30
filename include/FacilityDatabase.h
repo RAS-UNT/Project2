@@ -31,6 +31,12 @@ public:
     // Distinguishes invalid format, normalized ID not found, and a complete match.
     void displaySearchById(const std::string& id, std::ostream& output) const;
 
+    // Lists every complete-name match in file order with a match count; blank input is an error.
+    void displaySearchByName(const std::string& name, std::ostream& output) const;
+
+    // Lists every complete-category match in file order with a match count; blank input is an error.
+    void displaySearchByCategory(const std::string& category, std::ostream& output) const;
+
     // Delegates ID lookup to the table; returned pointers expire on the next load.
     const Facility* findById(const std::string& id) const;
 
@@ -51,6 +57,9 @@ private:
 
     // Matches category spelling only against previously accepted facility records.
     std::string canonicalCategory(const std::string& category) const;
+
+    // Scans accepted records in file order for a trimmed, case-insensitive field match.
+    void displayFieldMatches(const std::string& query, bool matchCategory, std::ostream& output) const;
 
     // Includes file counts and hash diagnostics after every load attempt.
     void displayLoadSummary(const std::string& filename, const FacilityLoadSummary& summary,

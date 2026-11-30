@@ -22,4 +22,7 @@ bool isValidFacilityId(const std::string& id);
 // Displays all four fields of an accepted, normalized facility record.
 void displayFacility(const Facility& facility, std::ostream& output);
 
+// Displays one record on a single line as ID | Name | Building | Category.
+void displayFacilityLine(const Facility& facility, std::ostream& output);
+
 #endif
