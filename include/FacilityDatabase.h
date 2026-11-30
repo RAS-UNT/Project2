@@ -1,5 +1,6 @@
-// Purpose: Defines facility file loading, display, and hash-based ID searches.
-// Author: Rami Badr
+// Purpose: Defines facility file loading, display, hash-based ID search, name and category
+//          searches, and the facility category report.
+// Author: Rami Badr (category report draft by Aqani)
 #ifndef FACILITY_DATABASE_H
 #define FACILITY_DATABASE_H
 
@@ -13,6 +14,12 @@ struct FacilityLoadSummary {
     bool opened = false;
     std::size_t accepted = 0;
     std::size_t rejected = 0;
+};
+
+// One distinct category in the report, grouped ignoring capitalization.
+struct CategoryCount {
+    std::string category;   // first accepted spelling
+    std::size_t count = 0;
 };
 
 class FacilityDatabase {
@@ -31,11 +38,19 @@ public:
     // Distinguishes invalid format, normalized ID not found, and a complete match.
     void displaySearchById(const std::string& id, std::ostream& output) const;
 
-    // Lists every complete-name match in file order with a match count; blank input is an error.
-    void displaySearchByName(const std::string& name, std::ostream& output) const;
+    // Lists every facility whose name contains the trimmed query, ignoring case, in file
+    // order with a match count. A complete name is the strictest form of this match.
+    void displaySearchByName(const std::string& query, std::ostream& output) const;
 
-    // Lists every complete-category match in file order with a match count; blank input is an error.
+    // Lists every facility whose complete category matches, ignoring case and outer
+    // whitespace, in file order with a match count.
     void displaySearchByCategory(const std::string& category, std::ostream& output) const;
+
+    // Groups accepted facilities by category in first-seen order with computed counts.
+    std::vector<CategoryCount> categoryCounts() const;
+
+    // Prints each category's count and one-decimal percentage, then the total.
+    void displayCategoryReport(std::ostream& output) const;
 
     // Delegates ID lookup to the table; returned pointers expire on the next load.
     const Facility* findById(const std::string& id) const;
@@ -57,9 +72,6 @@ private:
 
     // Matches category spelling only against previously accepted facility records.
     std::string canonicalCategory(const std::string& category) const;
-
-    // Scans accepted records in file order for a trimmed, case-insensitive field match.
-    void displayFieldMatches(const std::string& query, bool matchCategory, std::ostream& output) const;
 
     // Includes file counts and hash diagnostics after every load attempt.
     void displayLoadSummary(const std::string& filename, const FacilityLoadSummary& summary,

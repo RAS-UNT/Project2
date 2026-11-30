@@ -113,9 +113,17 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
                                "Matches: 2\n",
            "name search returns both same-name facilities in file order", checks, failures);
     std::ostringstream partialName;
-    database.displaySearchByName("Room", partialName);
-    expect(partialName.str() == "No facilities found with name 'Room'.\nMatches: 0\n",
-           "name search requires the complete name", checks, failures);
+    database.displaySearchByName("rOOm", partialName);
+    expect(partialName.str() == "F001 | Main Reading Room | Library | Library\n"
+                                "F005 | Room 101 | Engineering Building | Classroom\n"
+                                "F007 | Room 101 | Business Building | Classroom\n"
+                                "F009 | Room 205 | Science Building | Classroom\n"
+                                "Matches: 4\n",
+           "name search supports case-insensitive partial matching", checks, failures);
+    std::ostringstream missingName;
+    database.displaySearchByName("Cafeteria", missingName);
+    expect(missingName.str() == "No facilities found with a name matching 'Cafeteria'.\nMatches: 0\n",
+           "name search with no match reports zero", checks, failures);
     std::ostringstream spacedName;
     database.displaySearchByName("Room  101", spacedName);
     expect(spacedName.str().find("Matches: 0") != std::string::npos,
@@ -133,7 +141,7 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
            "category search ignores case and outer whitespace", checks, failures);
     std::ostringstream missingCategory;
     database.displaySearchByCategory("Cafeteria", missingCategory);
-    expect(missingCategory.str() == "No facilities found with category 'Cafeteria'.\nMatches: 0\n",
+    expect(missingCategory.str() == "No facilities found in category 'Cafeteria'.\nMatches: 0\n",
            "category search with no match reports zero", checks, failures);
     std::ostringstream partialCategory;
     database.displaySearchByCategory("Computer", partialCategory);
@@ -143,6 +151,22 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
     database.displaySearchByCategory("", blankCategory);
     expect(blankCategory.str() == "Error: facility category cannot be blank.\n",
            "blank category search is rejected", checks, failures);
+
+    std::ostringstream report;
+    database.displayCategoryReport(report);
+    expect(report.str() == "Facility Category Report\n"
+                           "Category                 Count  Percentage\n"
+                           "Library                  2      20.0%\n"
+                           "Tutoring Center          1      10.0%\n"
+                           "Student Services Office  1      10.0%\n"
+                           "Computer Lab             2      20.0%\n"
+                           "Classroom                3      30.0%\n"
+                           "Recreation               1      10.0%\n"
+                           "Total                    10     100.0%\n",
+           "sample category report matches computed counts and percentages", checks, failures);
+    const std::vector<CategoryCount> sampleGroups = database.categoryCounts();
+    expect(sampleGroups.size() == 6 && sampleGroups[4].category == "Classroom" && sampleGroups[4].count == 3,
+           "category groups follow first accepted order", checks, failures);
 
     const std::string validationFile = root + "/testdata/facility-validation/facilities.txt";
     const std::vector<std::string> buildings = fixtureBuildings(
@@ -193,6 +217,21 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
     database.displaySearchByName("ROOM #5", hashName);
     expect(hashName.str().find("F001 | Room #5 |") != std::string::npos && hashName.str().find("Matches: 1") != std::string::npos,
            "name search treats # inside a name as text", checks, failures);
+    std::size_t groupedTotal = 0;
+    bool computerLabGrouped = false;
+    for (const CategoryCount& group : database.categoryCounts()) {
+        groupedTotal += group.count;
+        if (TextUtils::normalizeKey(group.category) == "COMPUTER LAB") {
+            computerLabGrouped = group.category == "Computer Lab" && group.count >= 2;
+        }
+    }
+    expect(groupedTotal == database.size() && computerLabGrouped,
+           "category report groups capitalization variants under the first spelling", checks, failures);
+    std::ostringstream fixtureReport;
+    database.displayCategoryReport(fixtureReport);
+    expect(occurrences(fixtureReport.str(), "Computer Lab") == 1 &&
+           fixtureReport.str().find("Total") != std::string::npos,
+           "capitalization variants share one report row", checks, failures);
 
     const std::vector<std::string> expectedOrder{"F001", "F014", "F027", "F002", "F028", "F030", "F034"};
     expect(database.records().size() == expectedOrder.size(), "accepted record count", checks, failures);
@@ -263,6 +302,14 @@ void runTests(const std::string& root, const std::string& work, int& checks, int
     summary = database.loadFromFile(root + "/testdata/facility-empty/facilities.txt", {}, emptyOutput);
     expect(summary.opened && summary.accepted == 0 && summary.rejected == 0 && database.size() == 0,
            "empty file is successfully opened with zero records", checks, failures);
+    std::ostringstream emptyReport;
+    database.displayCategoryReport(emptyReport);
+    expect(emptyReport.str() == "Facility Category Report\nNo facilities are available.\nTotal: 0\n",
+           "empty category report shows zero total without dividing", checks, failures);
+    std::ostringstream emptyNameSearch;
+    database.displaySearchByName("Room 101", emptyNameSearch);
+    expect(emptyNameSearch.str().find("Matches: 0") != std::string::npos,
+           "name search on empty database reports zero", checks, failures);
     std::ostringstream afterError;
     summary = database.loadFromFile(starterFile, starterBuildings, afterError);
     expect(summary.opened && summary.accepted == 10 && summary.rejected == 0 && database.findById("f004"),

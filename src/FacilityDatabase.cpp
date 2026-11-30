@@ -1,9 +1,12 @@
-// Purpose: Loads validated facilities and exposes ordered display and custom-hash search.
-// Author: Rami Badr
+// Purpose: Loads validated facilities and exposes ordered display, custom-hash ID search,
+//          name and category searches, and the facility category report.
+// Author: Rami Badr (category report draft by Aqani)
 #include "FacilityDatabase.h"
 #include "TextUtils.h"
 #include <fstream>
+#include <iomanip>
 #include <ostream>
+#include <sstream>
 
 namespace {
 // Returns the first accepted building spelling without changing internal spaces.
@@ -14,6 +17,19 @@ std::string canonicalBuilding(const std::string& reference,
         if (TextUtils::normalizeKey(building) == key) return TextUtils::trim(building);
     }
     return "";
+}
+
+// Formats a percentage with exactly one decimal place without changing the stream's state.
+std::string oneDecimalPercent(std::size_t part, std::size_t total) {
+    std::ostringstream text;
+    text << std::fixed << std::setprecision(1)
+         << 100.0 * static_cast<double>(part) / static_cast<double>(total) << '%';
+    return text.str();
+}
+
+// Pads a report cell to a minimum width so columns line up for typical names.
+std::string padded(const std::string& text, std::size_t width) {
+    return text.size() >= width ? text + ' ' : text + std::string(width - text.size(), ' ');
 }
 }
 
@@ -124,35 +140,77 @@ void FacilityDatabase::displaySearchById(const std::string& id, std::ostream& ou
 }
 
 // Name searches may scan because only the ID requires the custom hash table.
-void FacilityDatabase::displaySearchByName(const std::string& name, std::ostream& output) const {
-    displayFieldMatches(name, false, output);
-}
-
-// Category searches compare the complete category, never a partial substring.
-void FacilityDatabase::displaySearchByCategory(const std::string& category, std::ostream& output) const {
-    displayFieldMatches(category, true, output);
-}
-
-// Shares blank-input handling, file-order output, and the match count for both searches.
-void FacilityDatabase::displayFieldMatches(const std::string& query, bool matchCategory,
-                                           std::ostream& output) const {
-    const char* label = matchCategory ? "category" : "name";
+void FacilityDatabase::displaySearchByName(const std::string& query, std::ostream& output) const {
     const std::string key = TextUtils::normalizeKey(query);
     if (key.empty()) {
-        output << "Error: facility " << label << " cannot be blank.\n";
+        output << "Error: facility name cannot be blank.\n";
         return;
     }
     std::size_t matches = 0;
     for (const Facility& facility : table.records()) {
-        const std::string& field = matchCategory ? facility.category : facility.name;
-        if (TextUtils::normalizeKey(field) != key) continue;
+        if (TextUtils::normalizeKey(facility.name).find(key) == std::string::npos) continue;
         displayFacilityLine(facility, output);
         ++matches;
     }
     if (matches == 0) {
-        output << "No facilities found with " << label << " '" << TextUtils::trim(query) << "'.\n";
+        output << "No facilities found with a name matching '" << TextUtils::trim(query) << "'.\n";
     }
     output << "Matches: " << matches << '\n';
+}
+
+// Category searches compare the complete category, never a partial substring.
+void FacilityDatabase::displaySearchByCategory(const std::string& category, std::ostream& output) const {
+    const std::string key = TextUtils::normalizeKey(category);
+    if (key.empty()) {
+        output << "Error: facility category cannot be blank.\n";
+        return;
+    }
+    std::size_t matches = 0;
+    for (const Facility& facility : table.records()) {
+        if (TextUtils::normalizeKey(facility.category) != key) continue;
+        displayFacilityLine(facility, output);
+        ++matches;
+    }
+    if (matches == 0) {
+        output << "No facilities found in category '" << TextUtils::trim(category) << "'.\n";
+    }
+    output << "Matches: " << matches << '\n';
+}
+
+// Keeps categories in first-accepted order; stored categories already use the first spelling.
+std::vector<CategoryCount> FacilityDatabase::categoryCounts() const {
+    std::vector<CategoryCount> groups;
+    for (const Facility& facility : table.records()) {
+        const std::string key = TextUtils::normalizeKey(facility.category);
+        std::size_t index = 0;
+        while (index < groups.size() && TextUtils::normalizeKey(groups[index].category) != key) ++index;
+        if (index == groups.size()) groups.push_back(CategoryCount{facility.category, 0});
+        ++groups[index].count;
+    }
+    return groups;
+}
+
+// Computes every percentage from loaded data and never divides when no facilities exist.
+void FacilityDatabase::displayCategoryReport(std::ostream& output) const {
+    const std::size_t total = table.size();
+    output << "Facility Category Report\n";
+    if (total == 0) {
+        output << "No facilities are available.\n"
+               << "Total: 0\n";
+        return;
+    }
+    const std::vector<CategoryCount> groups = categoryCounts();
+    std::size_t width = 8;
+    for (const CategoryCount& group : groups) {
+        if (group.category.size() + 2 > width) width = group.category.size() + 2;
+    }
+    output << padded("Category", width) << padded("Count", 7) << "Percentage\n";
+    for (const CategoryCount& group : groups) {
+        output << padded(group.category, width) << padded(std::to_string(group.count), 7)
+               << oneDecimalPercent(group.count, total) << '\n';
+    }
+    output << padded("Total", width) << padded(std::to_string(total), 7)
+           << oneDecimalPercent(total, total) << '\n';
 }
 
 // ID searches never scan the full record sequence.
