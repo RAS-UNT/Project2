@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Purpose: Builds and tests the integrated Milestone 1 application with GCC.
+# Purpose: Builds and tests the integrated Final application with GCC.
 # Author: Rami Badr
 set -euo pipefail
 

@@ -1,0 +1,8 @@
+# FacilityID|FacilityName|BuildingName|Category
+F001|Study Room|Alpha Hall|Study Space
+f002 | Quiet Room | beta hall | study space
+F003|Room #7|Gamma Hall|Lab
+F004|Lab Annex|Delta Hall|LAB
+F005|Cafe|Echo Hall|Dining
+F006||Echo Hall|Dining
+F007|Ghost Room|Lone Tower|

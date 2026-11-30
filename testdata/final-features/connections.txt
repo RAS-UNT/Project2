@@ -1,0 +1,9 @@
+# BuildingA|BuildingB  (Gamma Hall is Alpha Hall's first neighbor)
+Alpha Hall|Gamma Hall
+alpha hall | Beta Hall
+Beta Hall|Delta Hall
+Gamma Hall|Delta Hall
+Delta Hall|Echo Hall
+Alpha Hall|Echo Hall
+Beta Hall|beta hall
+Delta Hall|Gamma Hall

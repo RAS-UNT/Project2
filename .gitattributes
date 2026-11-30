@@ -1,2 +1,3 @@
 /data/* -text
 *.sh text eol=lf
+/testdata/final-features/* -text

@@ -1,0 +1,9 @@
+# DepartmentName|ParentName
+Campus|NONE
+Arts|Campus
+ARTS|Campus
+Music|Arts
+Sciences|campus
+Biology|Sciences
+Chemistry|Sciences
+Physics|Sciences

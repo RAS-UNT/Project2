@@ -1,4 +1,4 @@
-// Purpose: Coordinates campus file loading and the Milestone 1 console menu.
+// Purpose: Coordinates campus file loading and the Final console menu.
 // Author: Rami Badr
 #include "CampusGraph.h"
 #include "DepartmentLoader.h"
@@ -18,20 +18,34 @@ std::string dataPath(const std::string& directory, const std::string& filename) 
     return directory + ((last == '/' || last == '\\') ? "" : "/") + filename;
 }
 
-// Keeps exactly the Milestone 1 numbering, including option 0 for exit.
+// Keeps exactly the Final menu numbering (Section 6.9), including option 0 for exit.
 void displayMenu() {
     std::cout << "\nCampus Navigation Menu\n"
               << "1. View all facilities\n"
               << "2. Search facility by ID\n"
-              << "3. View campus graph\n"
-              << "4. Display graph counts and degrees\n"
-              << "5. Find reachable buildings (BFS)\n"
-              << "6. Add department\n"
-              << "7. Search department\n"
-              << "8. Display department hierarchy\n"
-              << "9. Run preorder traversal\n"
+              << "3. Search facility by name\n"
+              << "4. Search facility by category\n"
+              << "5. View campus graph\n"
+              << "6. Display graph counts and degrees\n"
+              << "7. Find reachable buildings (BFS)\n"
+              << "8. Find shortest path (BFS)\n"
+              << "9. Add department\n"
+              << "10. Search department\n"
+              << "11. Display department hierarchy\n"
+              << "12. Preorder traversal\n"
+              << "13. Postorder traversal\n"
+              << "14. Level-order traversal\n"
+              << "15. Department statistics\n"
+              << "16. Facility category report\n"
+              << "17. Graph connectivity report\n"
               << "0. Exit\n"
               << "Choose an option: ";
+}
+
+// Reads one prompted line; returns false at end of input so the caller can stop safely.
+bool promptLine(const std::string& prompt, std::string& line) {
+    std::cout << prompt;
+    return static_cast<bool>(std::getline(std::cin, line));
 }
 }
 
@@ -67,8 +81,8 @@ int main(int argc, char* argv[]) {
         if (!std::getline(std::cin, line)) break;
         std::istringstream input(line);
         int choice = -1;
-        if (!(input >> choice) || !(input >> std::ws).eof() || choice < 0 || choice > 9) {
-            std::cout << "Invalid menu choice. Enter a whole number from 0 to 9.\n";
+        if (!(input >> choice) || !(input >> std::ws).eof() || choice < 0 || choice > 17) {
+            std::cout << "Invalid menu choice. Enter a whole number from 0 to 17.\n";
             continue;
         }
         if (choice == 0) break;
@@ -78,29 +92,52 @@ int main(int argc, char* argv[]) {
                 facilities.displayAll(std::cout);
                 break;
             case 2:
-                std::cout << "Facility ID: ";
-                if (std::getline(std::cin, line)) facilities.displaySearchById(line, std::cout);
+                if (promptLine("Facility ID: ", line)) facilities.displaySearchById(line, std::cout);
                 break;
             case 3:
-                graph.displayGraph();
+                if (promptLine("Facility name: ", line)) facilities.displaySearchByName(line, std::cout);
                 break;
             case 4:
-                graph.displayCountsAndDegrees();
+                if (promptLine("Facility category: ", line)) facilities.displaySearchByCategory(line, std::cout);
                 break;
             case 5:
-                bfsReachableInteractive(graph);
+                graph.displayGraph();
                 break;
             case 6:
-                DepartmentMenu::addDepartment(departments, std::cin, std::cout);
+                graph.displayCountsAndDegrees();
                 break;
             case 7:
-                DepartmentMenu::searchDepartment(departments, std::cin, std::cout);
+                bfsReachableInteractive(graph);
                 break;
             case 8:
-                DepartmentMenu::displayHierarchy(departments, std::cout);
+                shortestPathInteractive(graph);
                 break;
             case 9:
+                DepartmentMenu::addDepartment(departments, std::cin, std::cout);
+                break;
+            case 10:
+                DepartmentMenu::searchDepartment(departments, std::cin, std::cout);
+                break;
+            case 11:
+                DepartmentMenu::displayHierarchy(departments, std::cout);
+                break;
+            case 12:
                 departments.printPreorder(std::cout);
+                break;
+            case 13:
+                departments.printPostorder(std::cout);
+                break;
+            case 14:
+                departments.printLevelOrder(std::cout);
+                break;
+            case 15:
+                departments.printStatistics(std::cout);
+                break;
+            case 16:
+                facilities.displayCategoryReport(std::cout);
+                break;
+            case 17:
+                graph.displayConnectivityReport();
                 break;
         }
     }

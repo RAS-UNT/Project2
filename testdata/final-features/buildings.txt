@@ -1,0 +1,8 @@
+# BuildingName  (Windows CRLF line endings; extra whitespace on purpose)
+Alpha Hall
+  Beta Hall	
+Gamma Hall
+Delta Hall
+Echo Hall
+Lone Tower
+GAMMA HALL
