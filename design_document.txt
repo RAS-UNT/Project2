@@ -62,6 +62,9 @@ BFS uses std::queue, a visited vector marked at enqueue, and edge distances.
 It visits neighbors in insertion order, includes the start at distance zero,
 and handles isolated and unknown starts. BFS runs in O(V + E).
 
+Campus Graph, BFS Shortest Path, and Connectivity Report (Final, Sulav Bhattarai):
+The campus network is stored as an undirected, unweighted graph using an adjacency list (std::vector<std::vector<int>>) paired with a std::vector<std::string> storing canonical building names in buildings.txt insertion order. Neighbor lists preserve connection insertion order without sorting so BFS tie-breaking is deterministic. For shortest-path queries (Option 8), BFS uses a std::queue, a visited vector, and a cameFrom parent vector initialized to -1; once the destination vertex is reached, the path is reconstructed backward through cameFrom and reversed, guaranteeing the fewest connections in O(V + E) time while breaking ties by first-inserted neighbor. For the connectivity report (Option 17), the graph scans degrees in insertion order to output every building tied for the maximum degree as well as all degree-0 isolated buildings, then runs BFS across all unvisited vertices to count connected components.
+
 FINAL: SHORTEST PATH AND CONNECTIVITY REPORT
 Shortest path runs the same BFS from the start, also storing cameFrom[next]
 when a building is first enqueued, and stops once the destination is visited.
@@ -105,7 +108,7 @@ department, one leaf, and height 0. Each operation is O(D).
 MEMORY MANAGEMENT
 No module uses raw owning pointers. Tree nodes are owned by unique_ptr child
 vectors, so destroying the tree releases every node recursively; the graph,
-hash table, and records use std::vector and std::string. The full 92-case
+hash table, and records use std::vector and std::string. The full 93-case
 menu suite was run with AddressSanitizer leak detection (Valgrind was not
 installed locally) and reported no leaks or errors.
 

@@ -35,7 +35,7 @@ Run tests:
   cd ..
 
 Nine component/startup suites are always registered. A working Python 3
-interpreter adds the tenth suite, containing 92 full-application menu cases.
+interpreter adds the tenth suite, containing 93 full-application menu cases.
 
 BUILD AND TEST WITHOUT CMAKE ON LINUX
 The application itself needs only a C++17 compiler:
@@ -47,7 +47,7 @@ For all component and menu checks, using GCC and Python 3:
   bash tests/run_linux_checks.sh
 
 The script builds under build/linux and runs the four component executables,
-the collision fixture, and all 92 application menu cases. You can also run:
+the collision fixture, and all 93 application menu cases. You can also run:
   python3 tests/MenuIntegrationTests.py build/linux/campus
 
 STARTUP AND DATA

@@ -120,7 +120,8 @@ Completed work - Final (Sulav Bhattarai, Member B):
   building per line, same-building, unknown-building, and no-path handling.
 - CampusGraph::displayConnectivityReport: totals, every building tied for the
   highest degree, isolated buildings or None, and connected-component count.
-- Member B graph test records G01-G18 in test_results.txt.
+- Member B graph test records G01-G18 and Final graph tests G-1 to G-8 in
+  test_results.txt, the Final graph design notes, and testdata/graph_ties.
 
 Completed work - Final (Aqani, AQani2222):
 - Declared and implemented DepartmentTree postorder, level-order (queue), and
@@ -146,8 +147,7 @@ the new features as 10-17, which would have broken the scripted grading; I
 rewired the menu to the exact Section 6.9 order and renumbered every test.
 
 Sulav Bhattarai:
-[To be written by Sulav: what you built, what you reviewed, and one bug you
-found and fixed (3-5 sentences).]
+I built the CampusGraph module, file loaders, BFS reachability, BFS shortest path, and connectivity report, along with custom tie-breaking test data in testdata/graph_ties. I reviewed Rami Badr's facility database and category report module to verify case-insensitive matching and empty-state handling. One bug I found and fixed during testing was ensuring reversed duplicate connections (such as B|A after A|B) are rejected during loading and that all buildings tied for the highest degree are displayed rather than only the first one.
 
 Aqani:
 [To be written by Aqani: what you built, what you reviewed, and one bug you

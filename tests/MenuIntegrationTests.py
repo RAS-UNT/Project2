@@ -251,6 +251,11 @@ def main():
             "Music\nArts\nBiology\nChemistry\nPhysics\nSciences\nCampus\n",
             "Level 2: Music, Biology, Chemistry, Physics",
             "Total departments: 7\nLeaf departments: 4\nTree height: 2\nMaximum number of children: 3"))
+        ties = root / "testdata" / "graph_ties"
+        run("graph_ties_path_and_report", "8\nAlpha Hall\nDelta Tower\n17\n0\n", directory=ties, expected=(
+            "Shortest path:\nAlpha Hall\nBeta Center\nDelta Tower\nNumber of connections: 2",
+            "Highest degree (2): Alpha Hall, Beta Center, Gamma Lab, Delta Tower\n"
+            "Isolated buildings: None\nConnected components: 1"))
         run("repeated_operations_after_errors", "abc\n\n3\n\n99\n8\nNowhere\nGym\n8\nLibrary\nGym\n3\nRoom 101\n0\n",
             expected=("Invalid menu choice.", "facility name cannot be blank", "unknown start building 'Nowhere'",
                       "Library\nStudent Union\nGym\nNumber of connections: 2", "Matches: 2"))
