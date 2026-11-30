@@ -1,8 +1,8 @@
-PROJECT 2 TEST RESULTS - MILESTONE 1 SUBMISSION AUDIT
+PROJECT 2 TEST RESULTS - FINAL SUBMISSION (MILESTONE 1 RECORDS, THEN FINAL RECORDS)
 
 Date: 2026-11-08
-Scope: integrated Milestone 1 components, menu, and final local audit.
-Actual UNT CSE CELL execution remains pending; no CELL pass is claimed.
+Scope: Milestone 1 records (2026-11-08), then the FINAL SUBMISSION section at the
+end (2026-11-29). CELL results are recorded only from an actual CELL run.
 
 BUILD ENVIRONMENTS
 Local Linux: Ubuntu under WSL2, GCC 13.3.0, C++17.
@@ -296,7 +296,101 @@ Milestone 1 Section 10 coverage map:
 - Menu errors, names with spaces, repeated recovery, and EOF: I05/I09-I13,
   I23-I26 and the component menu checks.
 
+FINAL SUBMISSION VERIFICATION
+Date: 2026-11-29. Branch facilities-hash with the Final menu (Section 6.9).
+Environment: Ubuntu under WSL2, GCC 13.3.0, -std=c++17 -Wall -Wextra -pedantic.
+Inputs: unchanged instructor data/ plus testdata/ fixtures. The new fixture
+testdata/final-features is stored with Windows CRLF line endings.
+
+Reproduce:
+  bash tests/run_linux_checks.sh
+Actual output (final lines):
+  All 35 foundation checks passed.
+  All 2063 hash-table checks passed.
+  All 15 hash-table checks passed.
+  All 108 facility-database checks passed.
+  All department tests passed.        (43 department checks)
+  All 92 integrated menu cases passed; instructor data unchanged.
+  All Linux integration checks passed.
+No compiler warnings were produced.
+
+The Milestone 1 menu cases (I01-I26, A01-A05) were renumbered to the Final menu
+and all still pass, so Milestone 1 features remain correct and integrated.
+
+10.1 FILE LOADING (FINAL)
+Test | Description | Input | Expected | Actual | Result
+L01 | Empty files | testdata/facility-empty, then 1, 5, 6, 11, 12 | Four 0/0 summaries; empty-state messages; no crash | All four summaries 0 accepted, 0 rejected; "No facilities are loaded.", "No buildings are loaded.", "The department tree is empty." | PASS
+L02 | Empty required fields | final-features/facilities.txt lines 7-8 (F006 blank name, F007 blank category) | Both rejected with filename, line, reason | "facilities.txt:7: empty required field", "facilities.txt:8: empty required field"; 5 accepted, 2 rejected | PASS
+L03 | Self-connection | final-features/connections.txt line 8: Beta Hall|beta hall | Rejected with reason | "connections.txt line 8: rejected - self-connection on 'Beta Hall'" | PASS
+L04 | Reversed duplicate connection | final-features line 9 Delta Hall|Gamma Hall after Gamma Hall|Delta Hall | Rejected; counted once | "duplicate connection between 'Delta Hall' and 'Gamma Hall'"; 6 accepted, 2 rejected | PASS
+L05 | Duplicate building by capitalization | final-features/buildings.txt line 8: GAMMA HALL | Rejected; first spelling kept | "duplicate building 'GAMMA HALL'"; 6 accepted, 1 rejected; graph shows Gamma Hall | PASS
+L06 | Duplicate department name differing by case | final-features/departments.txt line 4: ARTS|Campus | Rejected | line 4: duplicate department name "ARTS"; 7 accepted, 1 rejected | PASS
+L07 | Windows line endings | All four final-features files use CRLF; generated CRLF copy of data/ | Same results as LF; no carriage returns in names | Loads and searches match; Study Space grouped correctly; CRLF copy of data/ gives the same summaries | PASS
+L08 | Extra whitespace around fields | "  Beta Hall<TAB>", "alpha hall | Beta Hall", "f002 | Quiet Room | beta hall | study space" | Trimmed; canonical spelling used | Beta Hall accepted; F002 shown with Building: Beta Hall | PASS
+L09 | Lowercase ID in data file | f002 in final-features; f001 in integration-invalid | Stored as uppercase | Menu 2 with f002 shows "ID: F002" | PASS
+L10 | # inside a name | F003|Room #7 (final-features); Room #5 (facility-validation) | Ordinary text, not a comment | Name search "#7" returns "F003 | Room #7 | Gamma Hall | Lab" | PASS
+L11 | Missing files | Missing directory; only departments.txt missing; only buildings.txt missing | Error naming file; treated as empty; no crash | I20, I21, A05 re-run under Final numbering | PASS
+
+10.2 NAME AND CATEGORY SEARCH (FINAL)
+Test | Description | Input | Expected | Actual | Result
+S01 | Multiple facilities with the same name | 3, "  room 101 " | F005 and F007 in file order; Matches: 2 | "F005 | Room 101 | Engineering Building | Classroom", "F007 | Room 101 | Business Building | Classroom", "Matches: 2" | PASS
+S02 | Name search ignoring capitalization, partial text | 3, LAB | Computer Lab A and B | F004 and F006 listed; "Matches: 2" | PASS
+S03 | Name search with no match | 3, Cafeteria | Message and count 0 | "No facilities found with a name matching 'Cafeteria'."; "Matches: 0" | PASS
+S04 | Blank name | 3, spaces only | Error; back to menu | "Error: facility name cannot be blank."; next option 1 works | PASS
+S05 | Category search ignoring case and whitespace | 4, " computer LAB " | F004, F006; Matches: 2 | Matched exactly | PASS
+S06 | Category search with no match | 4, Cafeteria | Message and count 0 | "No facilities found in category 'Cafeteria'."; "Matches: 0" | PASS
+S07 | Category search, capitalization variants in data | final-features, 4, lab | F003 (Lab) and F004 (LAB in file) both listed as Lab | Both listed with category Lab | PASS
+S08 | Blank category | 4, empty line | Error | "Error: facility category cannot be blank." | PASS
+S09 | Hash-based ID search still works | 2 with f004 / f999 / 004 | Found / not found F999 / invalid format | I03-I05 re-run under Final numbering | PASS
+
+10.3 SHORTEST PATH (FINAL)
+Test | Description | Input | Expected | Actual | Result
+B01 | Library to Engineering Building | 8, " library ", "engineering building" | Library, Student Union, Science Building, Engineering Building; 3 connections | Matched exactly | PASS
+B02 | Tie: Library to Gym (sample) | 8, Library, Gym | Library, Student Union, Gym; 2 connections | Matched; Business Building route not chosen | PASS
+B03 | Tie in own data: Alpha Hall to Delta Hall | final-features, 8, alpha hall, DELTA HALL | Alpha Hall, Gamma Hall, Delta Hall; 2 (Gamma Hall is Alpha Hall's first neighbor) | Matched; Beta Hall route not chosen | PASS
+B04 | Start equals destination | 8, Library, LIBRARY | Library; 0 connections | "Library" then "Number of connections: 0" | PASS
+B05 | Unknown start | 8, Missing Hall, Library | Unknown start identified; menu continues | "Error: unknown start building 'Missing Hall'."; option 6 then works | PASS
+B06 | Unknown destination | 8, Library, Missing Hall | Unknown destination identified | "Error: unknown destination building 'Missing Hall'." | PASS
+B07 | No path between known buildings | 8, Library, Observatory | No-path message | "No path exists between Library and Observatory." | PASS
+B08 | Blank building name | 8, spaces | Error | "Error: building name cannot be blank." | PASS
+
+10.4 TREE, REPORTS, AND MENU (FINAL)
+Test | Description | Input | Expected | Actual | Result
+T01 | Postorder, sample tree | 13 | Computer Science, Electrical Engineering, College of Engineering, Mathematics, Physics, College of Science, University | Matched exactly | PASS
+T02 | Level-order, sample tree | 14 | Level 0: University / Level 1: College of Engineering, College of Science / Level 2: Computer Science, Electrical Engineering, Mathematics, Physics | Matched exactly | PASS
+T03 | Statistics, sample tree | 15 | 7 departments, 4 leaves, height 2 | "Total departments: 7", "Leaf departments: 4", "Tree height: 2", "Maximum number of children: 2" | PASS
+T04 | Statistics after a menu addition | 9, Data Science, Computer Science, 15 | 8 departments, 4 leaves, height 3 | Matched | PASS
+T05 | Statistics, empty tree | facility-empty, 15 | Message; total 0; leaves 0; height N/A | "No departments are loaded.", "Total departments: 0", "Leaf departments: 0", "Tree height: N/A" | PASS
+T06 | Statistics, root-only tree | facility-empty, 9, Solo Department, 15 | 1 department, 1 leaf, height 0 | Matched | PASS
+T07 | Traversals on empty and root-only trees | DepartmentTreeTests component driver | Clear message / root listed once | Matched | PASS
+T08 | Own tree with a 3-child node | final-features, 13, 14, 15 | Postorder Music, Arts, Biology, Chemistry, Physics, Sciences, Campus; max children 3 | Matched | PASS
+R01 | Category report, sample data | 16 | Library 2 20.0%, Tutoring Center 1 10.0%, Student Services Office 1 10.0%, Computer Lab 2 20.0%, Classroom 3 30.0%, Recreation 1 10.0%, Total 10 100.0% | Matched exactly (component and menu tests) | PASS
+R02 | Category report with capitalization differences | final-features, 16 (study space / LAB variants) | Study Space 2 40.0%, Lab 2 40.0%, Dining 1 20.0%, Total 5 100.0%; first spelling kept | Matched exactly | PASS
+R03 | Category report with no facilities | facility-empty, 16 | None available; total 0; no division by zero | "No facilities are available.", "Total: 0" | PASS
+R04 | Connectivity report with isolated building | 17 | 7 buildings, 6 connections, Highest degree (3): Student Union, Isolated buildings: Observatory, 2 components | Matched exactly | PASS
+R05 | Connectivity report with tie for highest degree | final-features, 17 | Highest degree (3): Alpha Hall, Delta Hall; Isolated buildings: Lone Tower; 2 components | Matched exactly | PASS
+R06 | Connectivity report, no buildings | facility-empty, 17 | Clear message and zero totals | "No buildings are loaded.", "Total buildings: 0", "Total connections: 0" | PASS
+M01 | All 17 Final options use required numbering | 0 at startup | Lines 1-17 and 0 in Section 6.9 order | Matched in order | PASS
+M02 | Invalid menu input | "", " ", abc, -1, 18, 1abc, 1.5, 2147483648, "1 2" | Error, then option 6 works | All nine matched | PASS
+M03 | Repeated operations after errors | abc, blank, 3 + blank, 99, 8 Nowhere/Gym, 8 Library/Gym, 3 Room 101 | Each error recovers; later operations correct | All errors reported; path and search correct afterward | PASS
+M04 | End of input at every new prompt | EOF after 3, 4, 8, and 8 + start | Clean exit, no loop | All matched within timeout | PASS
+
+HASH COLLISION AND DUPLICATE KEY (RE-RUN UNDER FINAL MENU)
+testdata/hash-collision: "facilities.txt: accepted=3 rejected=2 capacity=17
+entries=3 collisions=2". F001, f014, F027 share one bucket; the duplicate f014
+is rejected and leaves the collision count at 2. PASS.
+
+MEMORY CHECK (NFR-11)
+Valgrind is not installed in the local environment, so AddressSanitizer with
+leak detection was used for the whole application:
+  g++ -std=c++17 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude src/*.cpp -o build/linux/campus_sanitized
+  ASAN_OPTIONS=detect_leaks=1 python3 tests/MenuIntegrationTests.py build/linux/campus_sanitized
+Actual: "All 92 integrated menu cases passed; instructor data unchanged." with
+no leak, address, or undefined-behavior reports. Result: PASS.
+On CELL, if valgrind is available:
+  printf '1\n8\nLibrary\nGym\n15\n0\n' | valgrind --leak-check=full ./campus
+
 CELL STATUS
-Pending user execution on an actual UNT CSE CELL machine. Run the commands in
-README.txt and record hostname, tested commit, compiler version, and the actual
-test output. Local Linux/Windows passes are not a substitute for this step.
+To be recorded from an actual UNT CSE CELL run (hostname, commit, g++ version,
+and output of the CELL CHECK commands in README.txt). Local WSL results above
+are not CELL results.
