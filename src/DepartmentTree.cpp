@@ -1,20 +1,16 @@
-// Purpose: Implements department ownership, matching, searches, and tree displays.
-// Author: Aqani
 #include "DepartmentTree.h"
 #include "TextUtils.h"
+#include <queue>
 #include <utility>
 
-// A root-only tree is nonempty even when it has no children.
 bool DepartmentTree::isEmpty() const {
     return root_ == nullptr;
 }
 
-// Uses the accepted-node count maintained by additions.
 std::size_t DepartmentTree::size() const {
     return count_;
 }
 
-// Keeps the root's first spelling and rejects another root.
 AddDepartmentResult DepartmentTree::addRoot(const std::string& name) {
     const std::string cleanName = TextUtils::trim(name);
     if (cleanName.empty()) return AddDepartmentResult::BlankName;
@@ -26,7 +22,6 @@ AddDepartmentResult DepartmentTree::addRoot(const std::string& name) {
     return AddDepartmentResult::Added;
 }
 
-// Validates names before linking a child into its parent's insertion-ordered list.
 AddDepartmentResult DepartmentTree::addChild(const std::string& name, const std::string& parentName) {
     const std::string cleanName = TextUtils::trim(name);
     const std::string cleanParent = TextUtils::trim(parentName);
@@ -49,12 +44,10 @@ AddDepartmentResult DepartmentTree::addChild(const std::string& name, const std:
     return AddDepartmentResult::Added;
 }
 
-// Shares the project's trimmed, case-insensitive comparison rules.
 const DepartmentNode* DepartmentTree::find(const std::string& name) const {
     return findFrom(root_.get(), TextUtils::normalizeKey(name));
 }
 
-// Follows parent links to compute depth without changing node data.
 bool DepartmentTree::search(const std::string& name, DepartmentInfo& info) const {
     const DepartmentNode* node = find(name);
     if (node == nullptr) return false;
@@ -69,7 +62,6 @@ bool DepartmentTree::search(const std::string& name, DepartmentInfo& info) const
     return true;
 }
 
-// Handles an empty tree before the indented recursive traversal.
 void DepartmentTree::printHierarchy(std::ostream& out) const {
     if (!root_) {
         out << "The department tree is empty.\n";
@@ -78,7 +70,6 @@ void DepartmentTree::printHierarchy(std::ostream& out) const {
     printFrom(root_.get(), 0, out);
 }
 
-// Supplies the distinct unindented traversal required by menu option 9.
 void DepartmentTree::printPreorder(std::ostream& out) const {
     if (!root_) {
         out << "The department tree is empty.\n";
@@ -87,7 +78,58 @@ void DepartmentTree::printPreorder(std::ostream& out) const {
     preorderFrom(root_.get(), out);
 }
 
-// Maps addition outcomes to messages shared by the loader and menu.
+void DepartmentTree::printPostorder(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    out << "Postorder traversal:\n";
+    postorderFrom(root_.get(), out);
+}
+
+void DepartmentTree::printLevelOrder(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    out << "Level-order traversal:\n";
+    std::queue<const DepartmentNode*> waiting;
+    waiting.push(root_.get());
+    std::size_t level = 0;
+    while (!waiting.empty()) {
+        const std::size_t levelSize = waiting.size();
+        out << "Level " << level << ": ";
+        for (std::size_t i = 0; i < levelSize; ++i) {
+            const DepartmentNode* node = waiting.front();
+            waiting.pop();
+            if (i > 0) out << ", ";
+            out << node->name;
+            for (const auto& child : node->children) waiting.push(child.get());
+        }
+        out << '\n';
+        ++level;
+    }
+}
+
+DepartmentStats DepartmentTree::statistics() const {
+    DepartmentStats stats;
+    if (root_) statsFrom(root_.get(), 0, stats);
+    return stats;
+}
+
+void DepartmentTree::printStatistics(std::ostream& out) const {
+    if (!root_) {
+        out << "The department tree is empty.\n"
+            << "Total departments: 0\n";
+        return;
+    }
+    const DepartmentStats stats = statistics();
+    out << "Department tree statistics:\n"
+        << "Total departments: " << stats.departments << '\n'
+        << "Tree height: " << stats.height << " (edges from root to deepest department)\n"
+        << "Maximum number of children: " << stats.maxChildren << '\n';
+}
+
 std::string DepartmentTree::describe(AddDepartmentResult result) {
     switch (result) {
         case AddDepartmentResult::Added: return "department added";
@@ -101,7 +143,6 @@ std::string DepartmentTree::describe(AddDepartmentResult result) {
     return "unknown result";
 }
 
-// Searches a general tree rather than assuming at most two children.
 DepartmentNode* DepartmentTree::findFrom(DepartmentNode* node, const std::string& key) {
     if (node == nullptr) return nullptr;
     if (TextUtils::normalizeKey(node->name) == key) return node;
@@ -112,7 +153,6 @@ DepartmentNode* DepartmentTree::findFrom(DepartmentNode* node, const std::string
     return nullptr;
 }
 
-// Indents by edge depth while preserving sibling insertion order.
 void DepartmentTree::printFrom(const DepartmentNode* node, std::size_t depth, std::ostream& out) {
     out << std::string(depth * 4, ' ') << node->name << '\n';
     for (const auto& child : node->children) {
@@ -120,8 +160,19 @@ void DepartmentTree::printFrom(const DepartmentNode* node, std::size_t depth, st
     }
 }
 
-// Emits the parent first and then each complete child subtree.
 void DepartmentTree::preorderFrom(const DepartmentNode* node, std::ostream& out) {
     out << node->name << '\n';
     for (const auto& child : node->children) preorderFrom(child.get(), out);
+}
+
+void DepartmentTree::postorderFrom(const DepartmentNode* node, std::ostream& out) {
+    for (const auto& child : node->children) postorderFrom(child.get(), out);
+    out << node->name << '\n';
+}
+
+void DepartmentTree::statsFrom(const DepartmentNode* node, std::size_t depth, DepartmentStats& stats) {
+    ++stats.departments;
+    if (depth > stats.height) stats.height = depth;
+    if (node->children.size() > stats.maxChildren) stats.maxChildren = node->children.size();
+    for (const auto& child : node->children) statsFrom(child.get(), depth + 1, stats);
 }
