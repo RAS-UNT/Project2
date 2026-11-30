@@ -48,6 +48,14 @@ and handles isolated and unknown starts. BFS runs in O(V + E).
 The same representation also supports the supplied Final graph methods;
 the Milestone 1 menu exposes only the required Milestone 1 operations.
 
+
+The graph and department-tree modules await ownership confirmation. Their
+representations, file loading, BFS, and required menu integration must be added
+before Milestone 1. This foundation does not replace those requirements.
+
+Campus Graph, BFS Shortest Path, and Connectivity Report (Final):
+The campus network is stored as an undirected, unweighted graph using an adjacency list (std::vector<std::vector<int>>) paired with a std::vector<std::string> storing canonical building names in buildings.txt insertion order. Neighbor lists preserve connection insertion order without sorting so BFS tie-breaking is deterministic. For shortest-path queries (Option 8), BFS uses a std::queue, a visited vector, and a cameFrom parent vector initialized to -1; once the destination vertex is reached, the path is reconstructed backward through cameFrom and reversed, guaranteeing the fewest connections in O(V + E) time while breaking ties by first-inserted neighbor. For the connectivity report (Option 17), the graph scans degrees in insertion order to output every building tied for the maximum degree as well as all degree-0 isolated buildings, then runs BFS across all unvisited vertices to count connected components.
+
 DEPARTMENT TREE
 Aqani's general tree owns children with unique_ptr in insertion-ordered vectors;
 a non-owning parent pointer supports search details and depth calculation.
@@ -68,3 +76,4 @@ suffixes, overflow, and out-of-range choices without damaging the input stream.
 End of input exits cleanly. Component and scripted application tests cover
 validation, ordering, collisions, BFS, tree operations, and recovery.
 Actual UNT CSE CELL verification remains pending; local tests are not CELL proof.
+
