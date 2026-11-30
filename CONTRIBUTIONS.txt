@@ -13,10 +13,18 @@ Rami Badr:
 
 Proposed ownership, not yet confirmed by all members:
 - Rami: facilities, custom ID hash table, and facility ID lookup.
-- Graph/BFS owner: awaiting team confirmation.
+- Sulav: campus graph (adjacency list), building and connection file loaders, BFS reachability, BFS shortest path, and graph connectivity report.
 - Department-tree owner: awaiting team confirmation.
 
 Other team members: Aqani and Sulav Bhattarai.
 Record their owned modules and completed work after they confirm and contribute.
 Shared loading/menu integration, tests, and documentation will be recorded as
 they are completed. This file must reflect actual work, not planned credit.
+
+Sulav Bhattarai (Campus Graph & Navigation):
+- Owned modules: include/CampusGraph.h, src/CampusGraph.cpp, graph file validation, BFS reachability, BFS shortest path, and the graph connectivity report.
+- Completed work: Implemented the undirected, unweighted adjacency-list campus graph, building and connection file loaders with duplicate and reversed-edge rejection, BFS reachability with connection distances, BFS shortest-path reconstruction using parent tracking, the graph connectivity report (including all tied highest-degree buildings, isolated buildings, and connected components), and custom tie-breaking test files in testdata/graph_ties/.
+- Individual reflection: I built the CampusGraph module, file loaders, BFS reachability, BFS shortest path, and connectivity report, along with custom tie-breaking test data in testdata/graph_ties. I reviewed Rami Badr's facility database and category report module to verify case-insensitive matching and empty-state handling. One bug I found and fixed during testing was ensuring reversed duplicate connections (such as B|A after A|B) are rejected during loading and that all buildings tied for the highest degree are displayed rather than only the first one.
+
+Shared work:
+- File-loading integration, Final 18-option menu wiring, documentation updates (README.txt, design_document.txt, test_results.txt)
