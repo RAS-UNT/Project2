@@ -60,3 +60,50 @@ collision diagnostics, graph/BFS, department tree, and required repeating-menu
 tests remain pending implementation. Later steps must add the corresponding
 Section 10 test inputs, expected results, actual results, and pass/fail records.
 WSL/GCC and Windows results do not satisfy the separate CELL verification rule.
+Test G-1: Shortest path on sample data (Library to Engineering Building)
+Input: Option 8 -> Start: Library, Destination: Engineering Building
+Expected Result: Library, Student Union, Science Building, Engineering Building; Number of connections: 3
+Actual Result: Library, Student Union, Science Building, Engineering Building; Number of connections: 3
+Status: Pass
+
+Test G-2: Shortest path tie-breaking on sample data (Library to Gym)
+Input: Option 8 -> Start: Library, Destination: Gym
+Expected Result: Library, Student Union, Gym; Number of connections: 2 (Student Union inserted before Business Building)
+Actual Result: Library, Student Union, Gym; Number of connections: 2
+Status: Pass
+
+Test G-3: Shortest path tie-breaking on custom dataset (testdata/graph_ties)
+Input: ./campus testdata/graph_ties -> Option 8 -> Start: Alpha Hall, Destination: Delta Tower
+Expected Result: Alpha Hall, Beta Center, Delta Tower; Number of connections: 2 (Beta Center inserted before Gamma Lab)
+Actual Result: Alpha Hall, Beta Center, Delta Tower; Number of connections: 2
+Status: Pass
+
+Test G-4: Shortest path start equals destination
+Input: Option 8 -> Start: Library, Destination: library
+Expected Result: Library; Number of connections: 0
+Actual Result: Library; Number of connections: 0
+Status: Pass
+
+Test G-5: Shortest path with unknown start or destination
+Input: Option 8 -> Start: Unknown Hall, Destination: Library (and reverse)
+Expected Result: Error message identifying the unknown building and clean return to menu
+Actual Result: Error message printed identifying unknown building; returned to menu
+Status: Pass
+
+Test G-6: Shortest path between unreachable buildings
+Input: Option 8 -> Start: Library, Destination: Observatory
+Expected Result: Clear message stating no path exists between Library and Observatory
+Actual Result: No path exists between Library and Observatory.
+Status: Pass
+
+Test G-7: Graph connectivity report on sample data (isolated building)
+Input: Option 17 on data/
+Expected Result: Total buildings: 7, Total connections: 6, Highest degree (3): Student Union, Isolated buildings: Observatory, Connected components: 2
+Actual Result: Total buildings: 7, Total connections: 6, Highest degree (3): Student Union, Isolated buildings: Observatory, Connected components: 2
+Status: Pass
+
+Test G-8: Graph connectivity report with highest-degree tie (testdata/graph_ties)
+Input: ./campus testdata/graph_ties -> Option 17
+Expected Result: Total buildings: 4, Total connections: 4, Highest degree (2): Alpha Hall, Beta Center, Gamma Lab, Delta Tower, Isolated buildings: None, Connected components: 1
+Actual Result: Total buildings: 4, Total connections: 4, Highest degree (2): Alpha Hall, Beta Center, Gamma Lab, Delta Tower, Isolated buildings: None, Connected components: 1
+Status: Pass
