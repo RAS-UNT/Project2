@@ -1,0 +1,56 @@
+PROJECT 2 CODE REVIEW (TEAM-4)
+
+Reviewer: Rami Badr
+Author of reviewed code: Aqani (AQani2222)
+Date: 2026-11-29
+Reviewed commits on main:
+  a0db9bb  postorder, level-order, and statistics declarations to DepartmentTree
+  1c53b41  Update FacilityDatabase.h
+  59660a7  Update DepartmentTree.cpp
+  e3d665e  Update FacilityDatabase.cpp
+  a1360b6  Update main.cpp
+Merged into facilities-hash and checked against Sections 6.6, 6.7, 6.9, NFR-3.
+
+WHAT WORKED WELL
+- Postorder is a correct recursive children-first traversal that keeps sibling
+  insertion order.
+- Level-order uses std::queue and drains one depth level per pass, which also
+  makes the level grouping easy to read.
+- statistics() computes everything in one O(D) pass; height uses edge depth
+  (root depth 0), matching the spec's definition.
+- The category report draft grouped categories by normalized key and saved and
+  restored the stream's formatting flags.
+- Name search used partial (contains) matching, which the Final rubric asks for.
+
+ISSUES FOUND AND HOW THEY WERE RESOLVED
+1. Required comments removed (NFR-3). The purpose/author lines and per-function
+   comments were deleted from DepartmentTree.h/.cpp, FacilityDatabase.h/.cpp,
+   and main.cpp. Fixed: comments restored and new functions documented.
+2. Missing leaf count (TREE-8). DepartmentStats had departments, height, and
+   maxChildren but no leaves. Fixed: leaves added and counted in statsFrom.
+3. Empty-tree statistics (TREE-8). Only "Total departments: 0" was printed.
+   Fixed: also prints Leaf departments: 0 and Tree height: N/A.
+4. Wrong Final menu numbering (UI-7). a1360b6 kept the Milestone 1 numbers 1-9
+   and appended the Final features as 10-17. Section 6.9 requires the Final
+   order (3 = name search, 8 = shortest path, 9 = add department, ...), and
+   grading is scripted. Fixed: main.cpp uses the exact Final numbering, and
+   a1360b6 was replaced on main by the reviewed facilities-hash history.
+5. Duplicate facility search work. The facility searches were written in
+   parallel on main and on facilities-hash. Resolved in the merge: one
+   implementation kept, with partial name matching, complete category
+   matching, one-line results, and "Matches: N" (including 0) for both.
+6. Category report format. Results did not show the total's 100.0% row or an
+   aligned table like Example 8, and the empty case said "Total facilities: 0".
+   Fixed: aligned Category/Count/Percentage table with a Total row, and
+   "No facilities are available." / "Total: 0" when empty.
+
+VERIFICATION AFTER FIXES
+- New component checks: sample, root-only, and empty statistics and traversals
+  (DepartmentTreeTests), category report and searches (FacilityDatabaseTests).
+- Menu cases for options 13-16 on the sample data, the empty fixture, and
+  testdata/final-features. All 92 menu cases pass, also under sanitizers.
+
+FOLLOW-UP AGREED
+Push Final work to a feature branch and merge through review instead of
+pushing directly to main, so numbering and comment requirements are checked
+before integration.

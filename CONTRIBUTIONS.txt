@@ -90,3 +90,65 @@ Completed work - Step 5 local submission audit (Rami Badr):
 - Verified all four instructor files against the original ZIP using SHA256.
 - Updated build/submission guidance and artifact exclusions. Actual CELL
   execution will be performed separately; no CELL pass is claimed here.
+
+FINAL SUBMISSION WORK
+
+Completed work - Final Steps 1-7 (Rami Badr, facilities-hash branch):
+- Step 1: added facility name and category search with file-order results,
+  match counts, zero-match messages, and blank-input errors (FAC-4, FAC-5).
+- Step 2: merged Aqani's Final commits from main, kept one search
+  implementation with partial name matching, and finished the facility
+  category report as an aligned table with one-decimal percentages, a total
+  row, and a no-facilities case that never divides by zero (RPT-1).
+- Step 3: integrated Aqani's postorder, level-order, and statistics; added the
+  leaf count, the empty-tree N/A height, restored required comments, and added
+  sample, root-only, and empty-tree component tests (TREE-7, TREE-8).
+- Step 4: replaced the menu with the exact 17-option Final numbering and
+  wired Sulav's shortest path and connectivity report into it (UI-3, UI-7);
+  renumbered all Milestone 1 menu tests, added Final menu cases, and added
+  testdata/final-features (CRLF line endings, own shortest-path tie,
+  highest-degree tie, category capitalization, self-connection, lowercase ID,
+  # in a name, duplicate department by case).
+- Step 5: recorded all Section 10 tests in test_results.txt with input,
+  expected, actual, and result, including the sanitizer leak-check run.
+- Step 6: updated README.txt, design_document.txt, this file, and wrote the
+  code review in CODE_REVIEW.txt.
+- Step 7: final local verification and the submission ZIP.
+
+Completed work - Final (Sulav Bhattarai, Member B):
+- CampusGraph::shortestPath: BFS with parent tracking, path printed one
+  building per line, same-building, unknown-building, and no-path handling.
+- CampusGraph::displayConnectivityReport: totals, every building tied for the
+  highest degree, isolated buildings or None, and connected-component count.
+- Member B graph test records G01-G18 in test_results.txt.
+
+Completed work - Final (Aqani, AQani2222):
+- Declared and implemented DepartmentTree postorder, level-order (queue), and
+  statistics (commits a0db9bb, 59660a7).
+- Drafted the facility category report, name/category searches, and a menu
+  extension on main (1c53b41, e3d665e, a1360b6); these were reviewed and
+  merged (see CODE_REVIEW.txt).
+
+Code review (TEAM-4): see CODE_REVIEW.txt - Rami reviewed Aqani's Final
+department-tree, facility, and menu commits.
+
+INDIVIDUAL REFLECTIONS (TEAM-3)
+
+Rami Badr:
+I built the facility side of the project: the Facility record, the custom
+separate-chaining hash table, facility loading and validation, ID search, and
+for the Final the name and category searches and the category report. I also
+did the shared integration work: the menu, the scripted test suite, the
+documentation, and the submission packaging. I reviewed Aqani's Final tree and
+menu commits and Sulav's graph module during integration. One bug I found and
+fixed was that the Final menu on main kept the Milestone 1 numbers and added
+the new features as 10-17, which would have broken the scripted grading; I
+rewired the menu to the exact Section 6.9 order and renumbered every test.
+
+Sulav Bhattarai:
+[To be written by Sulav: what you built, what you reviewed, and one bug you
+found and fixed (3-5 sentences).]
+
+Aqani:
+[To be written by Aqani: what you built, what you reviewed, and one bug you
+found and fixed (3-5 sentences).]

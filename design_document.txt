@@ -1,4 +1,4 @@
-PROJECT 2 DESIGN - MILESTONE 1 INTEGRATION
+PROJECT 2 DESIGN - FINAL SUBMISSION
 
 MODULES AND LOADING
 main.cpp constructs CampusGraph, FacilityDatabase, and DepartmentTree, loads
@@ -35,6 +35,22 @@ load counts and hash capacity/entries/collisions. Display preserves file order.
 ID search distinguishes invalid, normalized not found, and complete found.
 Record pointers expire on the next load. Categories are not another hash table.
 
+FINAL: NAME AND CATEGORY SEARCH, CATEGORY REPORT
+Name and category searches are simple O(n) scans over the accepted records in
+file order (allowed by the spec; only ID lookup must use the hash table).
+Both compare normalized keys, so case and outer whitespace are ignored while
+internal spaces still matter. Name search accepts any contained text, so a
+complete name always matches and partial names also work; category search
+requires the complete category. Results print ID | Name | Building | Category
+and "Matches: N"; zero matches print a message and 0; blank input is an error.
+The category report groups accepted records by normalized category in
+first-seen order. Because loading already stores every record with the first
+accepted category spelling, each group shows that spelling. Percentages are
+100 * count / total printed with std::fixed and setprecision(1) in a local
+string stream, so the menu stream's formatting is not changed. With zero
+facilities the report prints "No facilities are available." and Total: 0
+before any division can happen. The report is O(n * c) for c categories.
+
 CAMPUS GRAPH
 Sulav's CampusGraph uses a vector of building names and an adjacency list of
 neighbor-index vectors. This fits sparse campus connections in O(V + E)
@@ -45,8 +61,22 @@ rejected. Building matching ignores case and outer whitespace.
 BFS uses std::queue, a visited vector marked at enqueue, and edge distances.
 It visits neighbors in insertion order, includes the start at distance zero,
 and handles isolated and unknown starts. BFS runs in O(V + E).
-The same representation also supports the supplied Final graph methods;
-the Milestone 1 menu exposes only the required Milestone 1 operations.
+
+FINAL: SHORTEST PATH AND CONNECTIVITY REPORT
+Shortest path runs the same BFS from the start, also storing cameFrom[next]
+when a building is first enqueued, and stops once the destination is visited.
+Because BFS explores in distance order and neighbors in insertion order, the
+first route found has the fewest connections, and ties follow neighbor
+insertion order (Library to Gym goes through Student Union). The path is
+rebuilt backward from the destination and printed forward with its number of
+connections. Same start and destination prints that building and 0; unknown
+start/destination names are reported; an unvisited destination prints a
+no-path message. The connectivity report scans degrees once to find the
+highest degree and lists every building tied for it, lists degree-zero
+buildings (or None), and counts components by starting a new BFS from each
+unvisited building. Each part is O(V + E); an empty graph reports zeros.
+The same adjacency list is reused for display, statistics, BFS, shortest
+path, and the connectivity report (GRAPH-5).
 
 DEPARTMENT TREE
 Aqani's general tree owns children with unique_ptr in insertion-ordered vectors;
@@ -61,10 +91,29 @@ preorder powers both four-space-indented hierarchy and separate unindented
 traversal. Search/traversals are O(D) for D departments. Owned nodes are freed
 when the tree is destroyed; copying the tree is disabled.
 
+FINAL: POSTORDER, LEVEL-ORDER, AND STATISTICS
+Postorder recursively visits each child subtree in insertion order before
+printing the parent. Level-order pushes the root onto std::queue, then
+repeatedly drains exactly the number of nodes in the queue (one depth level),
+printing them on one line and enqueueing their children in insertion order.
+Statistics use one recursive pass that counts departments, counts leaves
+(nodes with no children), tracks the maximum depth as the height (edges from
+the root), and tracks the maximum number of direct children. An empty tree
+prints a message, zero totals, and height N/A; a root-only tree has one
+department, one leaf, and height 0. Each operation is O(D).
+
+MEMORY MANAGEMENT
+No module uses raw owning pointers. Tree nodes are owned by unique_ptr child
+vectors, so destroying the tree releases every node recursively; the graph,
+hash table, and records use std::vector and std::string. The full 92-case
+menu suite was run with AddressSanitizer leak detection (Valgrind was not
+installed locally) and reported no leaks or errors.
+
 MENU AND VERIFICATION
-Choices 1-9 and 0 follow the required Milestone 1 numbering. getline accepts
+Choices 1-17 and 0 follow the required Final numbering (Section 6.9). getline accepts
 names with spaces; isolated integer parsing rejects blanks, text, decimals,
 suffixes, overflow, and out-of-range choices without damaging the input stream.
 End of input exits cleanly. Component and scripted application tests cover
 validation, ordering, collisions, BFS, tree operations, and recovery.
-Actual UNT CSE CELL verification remains pending; local tests are not CELL proof.
+Local WSL/GCC results are recorded in test_results.txt; CELL results are
+recorded there only from an actual CELL run.
