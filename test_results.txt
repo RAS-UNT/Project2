@@ -1,7 +1,8 @@
-PROJECT 2 TEST RESULTS - STEP 1
+PROJECT 2 TEST RESULTS - MILESTONE 1 SUBMISSION AUDIT
 
 Date: 2026-11-08
-Scope: Step 1 foundation only, not a completed Milestone 1.
+Scope: integrated Milestone 1 components, menu, and final local audit.
+Actual UNT CSE CELL execution remains pending; no CELL pass is claimed.
 
 BUILD ENVIRONMENTS
 Local Linux: Ubuntu under WSL2, GCC 13.3.0, C++17.
@@ -46,20 +47,124 @@ Expected: byte-for-byte match for buildings.txt, connections.txt, facilities.txt
 and departments.txt. Actual: all four matched. Result: PASS.
 These are integrity checks, not claims that file-loading validation is complete.
 
-ADDITIONAL CMAKE/CTEST CHECK
-All five registered suites passed under Windows/MSVC:
+STEP 1 CMAKE/CTEST CHECK
+The initial five registered suites passed under Windows/MSVC:
 - facility_foundation (the same 35 assertions)
 - default_data_directory
 - alternate_data_directory
 - extra_arguments_rejected
 - blank_data_directory_rejected
 
-REMAINING MILESTONE 1 TESTS
-File-loading acceptance/rejection and load summaries, custom hash lookup and
-collision diagnostics, graph/BFS, department tree, and required repeating-menu
-tests remain pending implementation. Later steps must add the corresponding
+STEP 2 CUSTOM HASH TABLE VERIFICATION
+Date: 2026-11-08. Builds and tests passed under local WSL/GCC 13.3.0 and
+Windows/MSVC 19.51.36243.0, using C++17. GCC emitted no compilation warnings.
+
+Commands used from the project root:
+  g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude tests/HashTableTests.cpp src/Facility.cpp src/TextUtils.cpp src/HashTable.cpp -o build/linux/hash_table_tests
+  ./build/linux/hash_table_tests
+  ./build/linux/hash_table_tests testdata/hash-collision
+
+Actual output:
+  All 2063 hash-table checks passed.
+  facilities.txt: accepted=3 rejected=2 capacity=17 entries=3 collisions=2
+  All 15 hash-table checks passed.
+
+Test | Description and input | Expected | Actual | Result
+H01 | Empty default table and missing/invalid lookup | Capacity 17; entries 0; collisions 0; not found | Matched | PASS
+H02 | Constructor capacity 0 | invalid_argument; no modulo by zero | Exception caught | PASS
+H03 | Insert padded lowercase f001 and search case-insensitively | Stored F001; all fields retained; caller unchanged | Matched | PASS
+H04 | Insert uppercase duplicate F001 with different fields | Original complete record retained; counters unchanged | Matched | PASS
+H05 | Accept F001, f014, F027 at capacity 17 | Three entries in one bucket; two collisions | Matched | PASS
+H06 | Lookup first, middle, and last collision-chain records | All three found | Matched | PASS
+H07 | Reject padded lowercase f014 after collisions | First F014 retained; collisions remain 2 | Matched | PASS
+H08 | Empty, whitespace, bad prefix/length/digits, internal space, and suffix | Invalid inserts/lookups rejected; entries/collisions unchanged | Matched | PASS
+H09 | Search valid but missing F999 | nullptr without counter changes | Matched | PASS
+H10 | Add F002 with same name as another ID | Both records retained; no new collision in its empty bucket | Matched | PASS
+H11 | Inspect records in non-bucket insertion order | F001, F014, F027, F002 | Matched | PASS
+H12 | Display diagnostics after H10 | capacity=17 entries=4 collisions=2; state unchanged | Matched | PASS
+H13 | Copy and assign a populated table | Correct independent lookup, storage, and counters | Matched | PASS
+H14 | Insert every valid F000-F999 into a capacity-1 table, then find each | 1000 entries; 999 collisions; all IDs found | Matched | PASS
+H15 | Insert duplicate f999 into long chain | Rejected; 1000 entries and 999 collisions remain | Matched | PASS
+H16 | Load own testdata/hash-collision/facilities.txt in hash-test driver | Three accepted, two rejected, 17 buckets, three entries, two collisions | Matched | PASS
+H17 | Inspect F014 after fixture duplicate with Rejected Category | Second Collision Facility and Test Category retained | Matched | PASS
+
+The collision fixture contains all four campus-format files for later integrated
+testing. At this step the hash-test driver reads only its facilities.txt; it
+does not replace the upcoming building/reference validation or campus loader.
+Each rejected fixture record was checked to leave entry/collision counts intact.
+
+All seven CTest suites passed on the Step 2 source. The original five still
+passed, plus facility_hash_table and hash_collision_fixture. Standard assertions
+are not used for these checks, so Release builds retain all test conditions.
+
+MEMORY AND UNDEFINED-BEHAVIOR CHECK
+Commands run under WSL/GCC:
+  g++ -std=c++17 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/HashTableTests.cpp src/Facility.cpp src/TextUtils.cpp src/HashTable.cpp -o build/linux/hash_table_sanitized
+  ASAN_OPTIONS=detect_leaks=1 ./build/linux/hash_table_sanitized
+  ASAN_OPTIONS=detect_leaks=1 ./build/linux/hash_table_sanitized testdata/hash-collision
+Expected: normal exit, all checks pass, no sanitizer diagnostics.
+Actual: both runs exited 0, with all checks passing and no sanitizer diagnostics.
+Result: PASS. This is a local Linux check, not execution on UNT CSE CELL.
+
+STEP 3 FACILITY DATABASE VERIFICATION
+Date: 2026-11-08. Local WSL/GCC 13.3.0 and Windows/MSVC 19.51 builds passed.
+GCC used -std=c++17 -Wall -Wextra -pedantic without compilation warnings.
+
+Commands used from the project root:
+  mkdir -p build/linux/facility-database-tests
+  g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude tests/FacilityDatabaseTests.cpp src/Facility.cpp src/TextUtils.cpp src/HashTable.cpp src/FacilityDatabase.cpp -o build/linux/facility_database_tests
+  ./build/linux/facility_database_tests . build/linux/facility-database-tests
+
+Actual output included:
+  Warning: ./testdata/hash-collision/facilities.txt:5: duplicate facility ID 'F014'
+  Warning: ./testdata/hash-collision/facilities.txt:6: invalid facility ID; use F followed by exactly three digits
+  ./testdata/hash-collision/facilities.txt: accepted=3 rejected=2 capacity=17 entries=3 collisions=2
+  All 91 facility-database checks passed.
+
+Test | Description and input | Expected | Actual | Result
+F01 | Empty database display | Clear message, total 0, unchanged counters | Matched | PASS
+F02 | Blank, wrong prefix/length, nondigit, space, and suffixed search IDs | Invalid-format message explaining F plus three digits | Matched | PASS
+F03 | Valid missing ID entered as padded lowercase f999 | Facility F999 was not found | Matched | PASS
+F04 | Load instructor facilities with instructor building names | Ten accepted; none rejected; 17 buckets; ten entries; zero collisions | Matched | PASS
+F05 | Instructor records F005 and F007 share Room 101 name | Both records retained with different buildings | Matched | PASS
+F06 | Search padded lowercase f004 | All fields shown with uppercase F004 and canonical building/category | Matched | PASS
+F07 | Display all instructor facilities | Ten records and total 10; queries do not change counters | Matched | PASS
+F08 | Load testdata/facility-validation | Seven accepted; twelve rejected; seven entries; three collisions | Matched | PASS
+F09 | Every rejected fixture line | Twelve warnings, each with filename, correct physical line number, and reason | Matched | PASS
+F10 | Duplicate ID with replacement name/category | First complete record retained; no rejected-category spelling registered | Matched | PASS
+F11 | Unknown-building record followed by same ID and new category spelling | Rejected record reserves neither ID nor spelling; later valid record accepted | Matched | PASS
+F12 | Field whitespace, blank/comment lines, lowercase ID, embedded # | Correct trimming/normalization; comments ignored; Room #5 retained | Matched | PASS
+F13 | Building case differences and internal double space | Accepted building spelling reused; North Annex does not match North  Annex | Matched | PASS
+F14 | Category case differences | First accepted Computer Lab spelling reused | Matched | PASS
+F15 | Mixed fixture accepted order | F001, F014, F027, F002, F028, F030, F034 in both records and display; total 7 | Matched | PASS
+F16 | CRLF copy derived from mixed fixture under build/ | Same 7/12 counts, three collisions, clean canonical field text | Matched | PASS
+F17 | Load collision fixture through FacilityDatabase, not hash-only driver | Three accepted, two rejected, 17 buckets, three entries, two collisions | Matched | PASS
+F18 | No accepted buildings supplied | All five collision-file records rejected; zero entries and collisions | Matched | PASS
+F19 | Load again after rejected-only input; repeat the same file | Correct fresh-load counts each time; no cumulative duplicates/collisions | Matched | PASS
+F20 | Missing facilities file after a successful load | Named error, opened=false, zero summary and empty database | Matched | PASS
+F21 | Empty facilities file | opened=true, zero accepted/rejected records, empty database | Matched | PASS
+F22 | Valid load after missing/empty files | Ten accepted, no rejections, working lookup | Matched | PASS
+F23 | Load instructor facilities with capacity 1 | Ten entries, nine collisions, capacity stays 1 | Matched | PASS
+
+All eight registered CTest suites passed: the previous seven plus facility_database.
+Existing foundation and hash tests also passed again under WSL/GCC. Test input
+files were read from data/ and testdata/; only a derived CRLF copy was written
+under build/. The instructor files were not changed.
+
+Facility database sanitizer commands:
+  g++ -std=c++17 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/FacilityDatabaseTests.cpp src/Facility.cpp src/TextUtils.cpp src/HashTable.cpp src/FacilityDatabase.cpp -o build/linux/facility_database_sanitized
+  ASAN_OPTIONS=detect_leaks=1 ./build/linux/facility_database_sanitized . build/linux/facility-database-tests
+Expected: all checks pass with normal exit and no sanitizer diagnostics.
+Actual: all 91 checks passed, exit 0, no sanitizer diagnostics. Result: PASS.
+
+HISTORICAL STEP 3 STATUS (SUPERSEDED BY STEP 4 RESULTS BELOW)
+Shared building/connection/department loaders, graph/BFS, department tree, all
+four-file startup summaries, and repeating-menu/input-recovery tests remain
+pending integration. Facility-component validation, display, ID lookup, and
+collision load summaries are verified above. Later steps must add the corresponding
 Section 10 test inputs, expected results, actual results, and pass/fail records.
 WSL/GCC and Windows results do not satisfy the separate CELL verification rule.
+
 Test G-1: Shortest path on sample data (Library to Engineering Building)
 Input: Option 8 -> Start: Library, Destination: Engineering Building
 Expected Result: Library, Student Union, Science Building, Engineering Building; Number of connections: 3
@@ -107,3 +212,140 @@ Input: ./campus testdata/graph_ties -> Option 17
 Expected Result: Total buildings: 4, Total connections: 4, Highest degree (2): Alpha Hall, Beta Center, Gamma Lab, Delta Tower, Isolated buildings: None, Connected components: 1
 Actual Result: Total buildings: 4, Total connections: 4, Highest degree (2): Alpha Hall, Beta Center, Gamma Lab, Delta Tower, Isolated buildings: None, Connected components: 1
 Status: Pass
+
+
+
+TEAMMATE-REPORTED GRAPH RESULTS BEFORE INTEGRATION (MEMBER B)
+
+Scope: CampusGraph class (include/CampusGraph.h, src/CampusGraph.cpp) only.
+Environment: Linux, g++ -std=c++11 -Wall -Wextra -Wpedantic, no warnings.
+Method: a small test driver (test_graph_main.cpp) loads buildings.txt and connections.txt from a
+given directory and offers the graph menu options. Each test below was run by feeding a prepared
+input file to the driver. Directories: data = instructor files; bad, tie, empty = Member B's own files.
+These results were produced in a Linux environment. A re-run by Member B on a local machine and on
+the UNT CSE CELL machines is still pending.
+
+Test | Description and input | Expected | Actual | Result
+G01 | View graph, data | Observatory shows (no connections); neighbors in insertion order | 7 buildings and 6 connections accepted; Library: Student Union, Business Building; Observatory: (no connections) | PASS
+G02 | Counts and degrees, data | 7 buildings, 6 connections, Student Union degree 3, Observatory 0 | Matched; degrees 2,3,2,1,2,2,0 | PASS
+G03 | BFS from "library" (lowercase), data | 6 of 7; Engineering Building at distance 3 | Matched; start at distance 0, Reachable: 6 of 7 buildings | PASS
+G04 | BFS from Observatory (isolated), data | Only Observatory, 1 of 7 | Matched | PASS
+G05 | BFS from unknown building Mars, data | Error, back to menu | Error: unknown building 'Mars'. | PASS
+G06 | BFS with blank name, data | Blank-name error, back to menu | Error: building name cannot be blank. | PASS
+G07 | Bad files (duplicate building by capitalization, wrong field counts, reversed duplicate, self-connection, unknown buildings, empty field, Windows line endings), bad | Each rejection reported with filename, line number, reason | buildings.txt 4 accepted, 2 rejected; connections.txt 2 accepted, 7 rejected; every warning showed filename, line number and reason | PASS
+G08 | Connectivity report with multiple components, bad | 2 connected components | Connected components: 2 | PASS
+G09 | Shortest path, start equals destination (Library to Library), data | Library and 0 connections | Matched | PASS
+G10 | Shortest path, unknown start (Mars to Gym), data | Unknown start building error | Error: unknown start building 'Mars'. | PASS
+G11 | Shortest path, unknown destination (Gym to Mars), data | Unknown destination building error | Error: unknown destination building 'Mars'. | PASS
+G12 | Shortest path, no route (Library to Observatory), data | No-path message | No path exists between Library and Observatory. | PASS
+G13 | Two equal-length routes (Library to Gym), data | Library, Student Union, Gym; 2 connections | Matched | PASS
+G14 | Two equal-length routes in Member B's own test data (A to D), tie | A, B, D; 2 connections (B is A's first neighbor) | Matched | PASS
+G15 | Connectivity report with a tie for highest degree, tie | Highest degree (2): A, B, C, D; no isolated buildings; 1 component | Matched; Total connections: 4 | PASS
+G16 | Connectivity report with an isolated building, data | Highest degree (3): Student Union; Isolated: Observatory; 2 components | Matched | PASS
+G17 | Missing buildings.txt and connections.txt (directory does not exist) | Error naming each file, 0 accepted, no crash | Both errors printed; 0 accepted, 0 rejected; menu options reported "No buildings are loaded." | PASS
+G18 | Empty files, empty | Empty-state messages, zero totals, no crash | "No buildings are loaded." and zero totals printed; components 0 | PASS
+
+STEP 4 INTEGRATED APPLICATION VERIFICATION
+Date: 2026-11-08. Inputs: unchanged instructor data/, plus the team's static
+testdata/ fixtures and isolated generated cases under ignored build/.
+Branches combined: facilities-hash 1f23e66, main 63e35d2 (Sulav's graph), and
+department-tree 1a4e424 (Aqani's tree). The integration was committed and pushed
+as fc9ab93.
+
+Actual verification:
+- WSL/Ubuntu GCC 13.3.0, -std=c++17 -Wall -Wextra -pedantic: clean compilation.
+- Foundation checks: all 35 passed.
+- Hash-table checks: all 2063 passed; collision fixture: all 15 passed.
+- Facility-database checks: all 91 passed.
+- Department checks: all 34 passed, including the formerly missing fixtures.
+- Scripted application cases: all 55 passed.
+- Windows/MSVC 19.51 Release, CMake/Ninja: all 10 CTest suites passed.
+- AddressSanitizer/UndefinedBehaviorSanitizer: all 55 application cases passed,
+  no sanitizer diagnostics, normal suite exit.
+- Instructor data hashes were identical before and after the menu operations.
+
+Reproduce the complete Linux checks:
+  bash tests/run_linux_checks.sh
+
+Sanitized application checks:
+  g++ -std=c++17 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude src/*.cpp -o build/linux/campus_sanitized
+  ASAN_OPTIONS=detect_leaks=1 python3 tests/MenuIntegrationTests.py build/linux/campus_sanitized
+
+Test | Description and input | Expected | Actual | Result
+I01 | Default startup, then 0 | Four files load buildings/connections/facilities/departments in order; exact choices 1-9 and 0 | Matched | PASS
+I02 | Menu 1, then 0 | Ten accepted instructor facilities displayed in file order with total 10 | Matched | PASS
+I03 | Menu 2 with padded lowercase f004 | Complete normalized F004 record and canonical building/category | Matched | PASS
+I04 | Menu 2 with f999 | Not-found message includes F999 | Matched | PASS
+I05 | Seven invalid ID inputs, each followed by valid f004 | Format error then working valid lookup | All seven cases matched | PASS
+I06 | Menu 3 | Library neighbors retain Student Union, Business Building order; Observatory has no connections | Matched | PASS
+I07 | Menu 4 | Seven buildings, six undirected edges, correct degrees | Matched | PASS
+I08 | Menu 5 from lowercase/padded Library | BFS order Library, Student Union, Business Building, Science Building, Gym, Engineering Building; distances 0,1,1,2,2,3; reachable 6/7 | Matched | PASS
+I09 | BFS from Observatory, unknown building, blank, and Student  Union | Isolated start gives 1/7; unknown/blank errors; internal spaces significant; recovery works | All four cases matched | PASS
+I10 | Department root, leaf, missing, and blank searches | Correct name/parent/children/depth or specific error | All four cases matched | PASS
+I11 | Menu 8 versus 9 | Same preorder, hierarchy indented four spaces per depth; plain traversal unindented | Both cases matched | PASS
+I12 | Add Robotics Lab under Computer Science, then search/display | Child accepted in memory; depth 3; hierarchy count becomes 8 | Matched | PASS
+I13 | Duplicate department, unknown parent, blank name, blank parent | Rejections with no unwanted additions or broken input state | All four cases matched | PASS
+I14 | Empty four-file fixture | Four zero summaries, empty displays, zero counts, no crash | Matched | PASS
+I15 | Empty-tree addition, then root-only search/preorder | No parent prompt; parent None, zero children, depth 0 | Matched | PASS
+I16 | Empty root followed by child with spaced/case-varied parent | Correct in-memory parent and depth 1 | Matched | PASS
+I17 | integration-invalid fixture | Buildings 3/2, connections 1/5, facilities 2/5 with one collision, departments 3/7; 19 warnings; accepted records/BFS/tree still usable | Matched | PASS
+I18 | App with hash-collision directory | Facilities accepted=3 rejected=2 capacity=17 entries=3 collisions=2; first duplicate record retained | Matched | PASS
+I19 | Generated CRLF files, lowercase facility ID, directory containing spaces | Same accepted totals and canonical search/BFS/preorder behavior | Matched | PASS
+I20 | All input files missing | Four named errors and zero summaries; empty operations and exit still work | Matched | PASS
+I21 | Only departments.txt missing, then add/search root | Other modules load; missing summary zero; root added without parent prompt | Matched | PASS
+I22 | Department root actually named NONE, then Child with parent NONE | Both records accepted; Child has parent NONE and depth 1 | Matched | PASS
+I23 | Nine invalid menu inputs including blank/text/range/decimal/suffix/overflow | Error and successful subsequent menu operation | All nine cases matched | PASS
+I24 | EOF at menu, ID, BFS, new department, and parent prompts | Normal exit within timeout, no infinite loop | All five cases matched | PASS
+I25 | Exit 0 without final newline | Normal exit | Matched | PASS
+I26 | Blank data-directory argument and extra CLI arguments | Named usage/argument error, exit 1 | Both cases matched | PASS
+
+Integration fixes were exercised rather than assumed: department source/test
+locations now match CMake; malformed-fixture physical lines match its tests;
+missing department files print a zero-count summary; plain preorder is distinct
+from hierarchy; a real parent named NONE is not mistaken for a new root marker.
+
+At the Step 4 handoff, the remaining work was the submission audit, actual CELL
+verification, and packaging from committed/pushed source. The completed local
+audit is recorded below; actual CELL execution remains pending.
+
+STEP 5 LOCAL SUBMISSION AUDIT
+Date: 2026-11-08. Step 4 production source baseline: fc9ab93. This step adds
+test coverage and submission documentation without changing production C++.
+
+Reproduction: bash tests/run_linux_checks.sh
+Actual final local results:
+- GCC 13.3.0, C++17, -Wall -Wextra -pedantic: clean application/test builds.
+- All 35 foundation, 2063 hash-table, 15 collision-fixture, 91 facility-database,
+  and 34 department component checks passed.
+- All 60 integrated application menu cases passed.
+- All ten Windows/MSVC Release CTest suites passed.
+- SHA256 comparison of buildings.txt, connections.txt, facilities.txt, and
+  departments.txt against the instructor's original data (1).zip: all matched.
+- Final sanitized application: all 60 menu cases passed with leak detection
+  and address/undefined-behavior checks enabled; no sanitizer diagnostics.
+- Header include names were checked with case-sensitive comparison for native
+  Linux portability; every C++ source/header has purpose and author comments.
+
+The original 55 integration cases remain as recorded above. Added cases:
+Test | Description and input | Expected | Actual | Result
+A01 | graph-components, BFS from North Hub | North Hub distance 0, South Hub distance 1, reachable 2/5; no other component visited | Matched | PASS
+A02 | Same data, BFS from East Wing | East Wing distance 0, West Wing distance 1, reachable 2/5; North/South excluded | Matched | PASS
+A03 | Same data, BFS from Lone Tower | Only Lone Tower, distance 0, reachable 1/5 | Matched | PASS
+A04 | Same data, preorder and root search | Campus Offices, Zeta Unit, Zeta Child, Alpha Unit, Beta Unit; root has 3 children and depth 0 | Matched | PASS
+A05 | Only buildings.txt missing, with other instructor files present | Graph has no accepted buildings, six connections rejected, ten facilities rejected, seven departments still load/search correctly | Matched | PASS
+
+Milestone 1 Section 10 coverage map:
+- File loading: P01-P10, F04/F08-F23, I01/I14/I17/I19-I21, A05.
+- Duplicate building/facility IDs and unknown references: H04/H07, F09-F11,
+  I17/I18; accepted/rejected counts and warning locations are checked.
+- ID search and collision evidence: H01-H17, F02-F07/F17, I03-I05/I18.
+- BFS connected/isolated/unknown/multiple components: I08/I09, A01-A03.
+- Empty/root-only/general tree, search/add/preorder: I10-I16/I22, A04 and the
+  DepartmentTreeTests component driver.
+- Menu errors, names with spaces, repeated recovery, and EOF: I05/I09-I13,
+  I23-I26 and the component menu checks.
+
+CELL STATUS
+Pending user execution on an actual UNT CSE CELL machine. Run the commands in
+README.txt and record hostname, tested commit, compiler version, and the actual
+test output. Local Linux/Windows passes are not a substitute for this step.

@@ -11,15 +11,45 @@ Rami Badr:
 - Verified 35 foundation checks and four startup checks under WSL/GCC, all five
   registered CTest suites under MSVC, and SHA256 matches for the four data files.
 
-Proposed ownership, not yet confirmed by all members:
+Completed work - Step 2 (facilities-hash branch)
+Rami Badr:
+- Implemented HashTable with a custom polynomial string hash, normalized IDs,
+  separate chains, duplicate rejection, and accepted record order.
+- Added capacity, entry, and collision diagnostics with a documented counting
+  rule that excludes rejected duplicate and invalid IDs.
+- Added a separate four-file collision test directory without changing data/.
+- Added 2,063 table checks and 15 collision-fixture checks, including all 1,000
+  valid IDs in a one-bucket table and case-insensitive duplicate protection.
+- Verified all seven CTest suites, WSL/GCC builds, and hash-test sanitizer runs.
+- Updated build instructions, the hash design, and recorded test results.
+
+Completed work - Step 3 (facilities-hash branch)
+Rami Badr:
+- Implemented FacilityDatabase::loadFromFile with field/ID/reference validation,
+  filename/line/reason warnings, load summaries, and hash diagnostics.
+- Preserved accepted file order, canonical building names, first accepted
+  category spelling, and the original record after duplicate-ID rejection.
+- Added displayFacility, displayAll, displaySearchById, and hash-based findById.
+- Added mixed-validation and empty test directories plus a generated CRLF test.
+- Verified 91 facility-database checks, all eight CTest suites, and a clean
+  address/undefined-behavior sanitizer run under WSL/GCC.
+- Documented the accepted-building-list API for graph/menu integration.
+
+Module ownership confirmed by the submitted branches:
 - Rami: facilities, custom ID hash table, and facility ID lookup.
+
 - Sulav: campus graph (adjacency list), building and connection file loaders, BFS reachability, BFS shortest path, and graph connectivity report.
 - Department-tree owner: awaiting team confirmation.
 
+- Sulav: campus graph, BFS reachability, shortest path, and connectivity report.
+- Aqani (AQani2222): department tree, loading, menu actions, and component tests.
+
+
 Other team members: Aqani and Sulav Bhattarai.
-Record their owned modules and completed work after they confirm and contribute.
+Their completed module contributions are recorded below.
 Shared loading/menu integration, tests, and documentation will be recorded as
 they are completed. This file must reflect actual work, not planned credit.
+
 
 Sulav Bhattarai (Campus Graph & Navigation):
 - Owned modules: include/CampusGraph.h, src/CampusGraph.cpp, graph file validation, BFS reachability, BFS shortest path, and the graph connectivity report.
@@ -28,3 +58,50 @@ Sulav Bhattarai (Campus Graph & Navigation):
 
 Shared work:
 - File-loading integration, Final 18-option menu wiring, documentation updates (README.txt, design_document.txt, test_results.txt)
+
+Completed work - Sulav Bhattarai (Member B):
+- Added CampusGraph (include/CampusGraph.h, src/CampusGraph.cpp): adjacency-list graph.
+- Added buildings.txt and connections.txt loading with validation and warnings.
+- Added graph display, counts and degrees, BFS reachability, shortest path, and connectivity report.
+- Added the graph_core library to CMakeLists.txt.
+
+Completed work - Aqani (department-tree branch):
+- Added DepartmentNode/DepartmentTree with owned children, parent pointers,
+  root/child insertion, case-insensitive search, depth, and indented hierarchy.
+- Added DepartmentLoader file parsing, rejection reasons, and parent validation.
+- Added DepartmentMenu root/child addition, search, and hierarchy actions.
+- Added DepartmentTreeTests and the malformed-department input records.
+- Submitted commits from 55bca0c through 1a4e424 under AQani2222.
+
+Completed work - Step 4 integration (Rami Badr):
+- Combined main at 63e35d2 and department-tree at 1a4e424 with facilities-hash,
+  preserving both module histories in merge commit fc9ab93.
+- Wired the required four-file loading order and nine-choice Milestone 1 menu
+  with option 0 exit, complete-line input, strict numeric parsing, and EOF exit.
+- Connected the graph's accepted building names to facility validation.
+- Moved department implementations to src/, tests to tests/, and fixtures to
+  testdata/; added the missing malformed/empty fixtures and required comments.
+- Added the missing unindented preorder operation and filename/count department
+  summaries, including missing-file summaries. Kept valid parents named NONE
+  usable instead of treating every NONE reference as another root declaration.
+- Preserved Aqani's tree/menu logic and Sulav's graph/BFS algorithms while
+  fixing their integration and diagnostics; no graph neighbor sorting was added.
+- Added 55 scripted application cases, the integration-invalid test directory,
+  and a reproducible Linux check script. All 10 CTest suites passed on Windows;
+  all Linux checks and the full-menu sanitizer run passed. CELL is still pending.
+- Reconciled the shared design conflict and updated README/test evidence.
+
+Completed work - Step 5 local submission audit (Rami Badr):
+- Confirmed Step 4 commit fc9ab93 was pushed and fast-forwarded main while
+  retaining the full commit ancestry from all three members.
+- Audited Milestone 1 requirements against the source, documented tests, and
+  data files. No additional production-code changes were needed for this step.
+- Added graph-components test data and five additional regression cases for
+  multiple disconnected graph components, an isolated custom building,
+  three-child insertion-order preorder, and missing-building recovery.
+- Rebuilt and verified all component checks and 60 full-application menu cases
+  locally under WSL/GCC, plus all ten Windows CTest suites.
+- Verified all four instructor files against the original ZIP using SHA256.
+- Updated build/submission guidance and artifact exclusions. Actual CELL
+  execution will be performed separately; no CELL pass is claimed here.
+
